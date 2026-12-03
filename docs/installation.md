@@ -27,7 +27,7 @@ This installs the core package with support for all providers.
 
 ### Install with All Dependencies
 
-To install OneLLM with all optional dependencies:
+To install OneLLM with all optional dependencies (except llama.cpp, see [below](#all-providers-onellmall)):
 
 ```bash
 pip install "onellm[all]"
@@ -162,7 +162,11 @@ These providers work with just the core installation:
 - Emits a one-shot warning when the fallback path is taken
 
 #### All Providers (`onellm[all]`)
-Includes all optional dependencies for maximum compatibility
+Includes every optional dependency except `llama-cpp-python`. It pulls in `diskcache`, which has an unfixed pickle-deserialization advisory ([PYSEC-2026-2447](https://osv.dev/vulnerability/PYSEC-2026-2447)), so llama.cpp support is opt-in. Combine extras to get both:
+
+```bash
+pip install "onellm[all,llama]"
+```
 
 ## Environment Setup
 

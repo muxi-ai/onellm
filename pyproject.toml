@@ -103,7 +103,9 @@ all = [
     "anthropic>=0.76.0",
     "google-generativeai>=0.8.6",
     "boto3>=1.42.35",
-    "llama-cpp-python>=0.3.16",
+    # llama-cpp-python is deliberately left out: it pulls diskcache, which has
+    # an unfixed pickle-deserialization advisory (PYSEC-2026-2447). Install
+    # onellm[llama] explicitly to opt in.
     "google-auth>=2.48.0",
     "google-cloud-aiplatform>=1.134.0",
     # Default to the CPU onnxruntime + faiss stack for [all] so it stays

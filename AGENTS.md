@@ -10,7 +10,7 @@ For the full style guide, coding conventions, testing rules, and CI practices se
 ```bash
 pip install -e ".[dev,cache]"      # dev install (cache needed: numpy is required by tests/unit/providers/test_local.py at collection time)
 python -m build                    # build dist
-pip install "onellm[all]"          # all provider deps
+pip install "onellm[all]"          # all provider deps except llama.cpp (use [llama])
 pip install "onellm[cache]"        # semantic cache + local/ embeddings (ONNX Runtime path, lean)
 pip install "onellm[local-gpu]"    # ONNX Runtime GPU wheel (CUDA) for local/ embeddings
 pip install "onellm[local-pytorch]" # sentence-transformers fallback for repos without ONNX weights

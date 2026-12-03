@@ -51,8 +51,9 @@ With support for 22 implemented providers (and more planned), OneLLM gives you a
 # Basic installation (includes OpenAI compatibility and download utility)
 pip install OneLLM
 
-# For all providers (includes dependencies for future provider support)
+# For all providers (llama.cpp is opt-in: add the llama extra)
 pip install "OneLLM[all]"
+pip install "OneLLM[all,llama]"
 ```
 
 ### Download Models for Local Use
