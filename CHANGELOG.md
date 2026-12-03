@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## 0.20261203.0 - CI and release tooling refresh
+
+**Status**: Development Status :: 5 - Production/Stable
+
+No library changes. `pip install onellm` resolves to the same dependencies as 0.20261110.0; this release only refreshes CI, release tooling, and build pins.
+
+### CI and tooling updates
+
+- CI: `github/codeql-action` (init, analyze, upload-sarif) 4.39.3, bumped together so CodeQL stays on one version. Dependabot now groups `github/codeql-action*` updates into a single PR, so future bumps can't split the steps across versions.
+- CI: `actions/setup-python` 7.1.0, `pypa/gh-action-pypi-publish` 1.14.3, `softprops/action-gh-release` 3.0.4.
+- Build: `packaging` 26.4 in `requirements/build.txt`.
+
+### Known issue: diskcache advisory (PYSEC-2026-2447)
+
+`diskcache`, pulled in transitively by `llama-cpp-python` (`[llama]` and `[all]` extras), has an unfixed pickle-deserialization advisory ([PYSEC-2026-2447](https://osv.dev/vulnerability/PYSEC-2026-2447) / CVE-2025-69872). No patched release exists yet. OneLLM does not use `diskcache` or enable llama.cpp's disk cache, and exploitation requires local write access to the cache directory. We'll bump once upstream ships a fix.
 ## 0.20261110.0 - Python 3.11+ required; filelock and setuptools security floors
 
 **Status**: Development Status :: 5 - Production/Stable

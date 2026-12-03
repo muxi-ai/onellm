@@ -16,3 +16,9 @@ updates:
     labels:
       - "dependencies"
       - "ci"
+    groups:
+      # All codeql-action steps must run the same version or CodeQL fails
+      # with a config version mismatch, so bump them in a single PR.
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"
