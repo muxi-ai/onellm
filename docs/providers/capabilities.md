@@ -18,6 +18,8 @@ Comprehensive comparison of features and capabilities across all OneLLM provider
 | **Google** | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
 | **Mistral** | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ |
 | **Groq** | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **Cerebras** | ✅ | ✅ | Varies | Varies | Varies | ❌ | ❌ | ❌ | ❌ |
+| **Tinker** | ✅ | ✅ | Varies | Prompt only | Varies | ❌ | ❌ | ❌ | ❌ |
 | **Together** | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Fireworks** | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Anyscale** | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
@@ -36,6 +38,11 @@ Comprehensive comparison of features and capabilities across all OneLLM provider
 - ✅ Supported
 - ❌ Not Supported
 - Varies: Depends on underlying model
+- Prompt only: OneLLM adds a JSON instruction; the server does not enforce JSON output
+
+Cerebras and Tinker vision models accept base64 image data URIs only.
+Tinker's non-streaming messages preserve `reasoning_content`; streaming
+deltas currently expose answer content only. See [setup details](setup.md#tinker).
 
 ## Notable Models by Category
 

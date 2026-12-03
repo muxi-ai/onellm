@@ -16,6 +16,8 @@ Detailed setup instructions for each provider supported by OneLLM.
 - [Google AI Studio](#google)
 - [Mistral](#mistral)
 - [Groq](#groq)
+- [Cerebras](#cerebras)
+- [Tinker (Thinking Machines)](#tinker)
 - [Together AI](#together)
 - [Fireworks](#fireworks)
 - [Anyscale](#anyscale)
@@ -32,6 +34,106 @@ Detailed setup instructions for each provider supported by OneLLM.
 - [Google Vertex AI](#vertex)
 - [Ollama](#ollama)
 - [llama.cpp](#llama-cpp)
+
+---
+
+## Cerebras
+
+### 1. Get API Key
+Create an API key at [cloud.cerebras.ai](https://cloud.cerebras.ai).
+
+### 2. Set Environment Variable
+```bash
+export CEREBRAS_API_KEY="your-key"
+```
+
+### 3. Test Connection
+```python
+from onellm import OpenAI
+
+client = OpenAI()
+response = client.chat.completions.create(
+    model="cerebras/gpt-oss-120b",
+    messages=[{"role": "user", "content": "Hello!"}],
+    max_tokens=500,
+    reasoning_effort="low",
+)
+print(response.choices[0].message["content"])
+```
+
+The default API base is `https://api.cerebras.ai/v1`. For Dedicated
+Inference, use your endpoint ID after `cerebras/`. JSON mode, tool calling,
+and vision depend on the model. Vision models accept base64 image data URIs,
+not remote URLs. Embeddings are not supported.
+
+See the [Cerebras API docs](https://inference-docs.cerebras.ai/resources/openai)
+and [example](../../examples/providers/cerebras_example.py).
+
+---
+
+## Tinker
+
+### 1. Get API Key
+Create a key at [tinker.thinkingmachines.ai/keys](https://tinker.thinkingmachines.ai/keys).
+
+### 2. Set Environment Variable
+```bash
+export TINKER_API_KEY="your-key"
+```
+
+### 3. Test Connection
+```python
+from onellm import OpenAI
+
+client = OpenAI()
+response = client.chat.completions.create(
+    model="tinker/thinkingmachines/Inkling-2-Mini:peft:65536:free",
+    messages=[{"role": "user", "content": "What is 17 * 23?"}],
+    max_tokens=1000,
+    reasoning_effort="low",
+)
+message = response.choices[0].message
+print(message.get("reasoning_content"))
+print(message["content"])
+```
+
+### Model IDs and Endpoints
+Everything after the first `tinker/` is passed through unchanged:
+- Base model: `tinker/thinkingmachines/Inkling-2-Small`
+- Saved checkpoint: `tinker/tinker://<run-id>/sampler_weights/000080`
+- Context override: `tinker/thinkingmachines/Inkling-2-Small:peft:262144;tinker://<run-id>/sampler_weights/000080`
+- Pretrained base model for `client.completions.create`: `tinker/Qwen/Qwen3.5-9B-Base`
+
+The default base is `https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1`.
+Production inference requires access approval, a separate API base, and an
+inference model ID ending in `:inference`:
+
+```python
+from onellm.config import update_provider_config
+
+update_provider_config(
+    "tinker", api_base="https://inference.thinkingmachines.dev/prod/oai/api/v1"
+)
+response = client.chat.completions.create(
+    model="tinker/thinkingmachines/Inkling-2-Small:inference",
+    messages=[{"role": "user", "content": "Hello!"}],
+    max_tokens=500,
+)
+```
+
+### Limitations
+- The OpenAI-compatible API is beta. Model availability and access tiers may change.
+- Tool calling and vision depend on the model. Inkling vision accepts base64
+  image data URIs only, not remote URLs.
+- The server ignores `response_format`. OneLLM falls back to a JSON system
+  prompt with a warning; output is not guaranteed to be valid JSON.
+- Non-streaming messages preserve `reasoning_content`. OneLLM's streaming
+  delta type currently exposes answer content, not reasoning content.
+- Embeddings are not supported. Pass provider-specific options such as
+  `reasoning_effort` directly as keyword arguments, not inside `extra_body`.
+
+See the [Tinker API docs](https://tinker-docs.thinkingmachines.ai/inference/openai/overview/)
+and [example](../../examples/providers/tinker_example.py).
 
 ---
 
