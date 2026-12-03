@@ -7,7 +7,7 @@ has_children: true
 
 # Providers
 
-OneLLM supports 21 providers, giving you access to 300+ language models through a unified interface.
+OneLLM supports 25 providers, giving you access to 300+ language models through a unified interface.
 
 ## Provider List
 
@@ -60,6 +60,13 @@ OneLLM supports 21 providers, giving you access to 300+ language models through 
 
 ### ⚡ Fast Inference Providers
 
+#### Cerebras
+- **Models**: `gpt-oss-120b`, `qwen-3.8-27b`, or your Dedicated Inference endpoint ID
+- **Features**: Wafer-scale inference, streaming, JSON mode, function calling, model-dependent vision
+- **Images**: Base64 data URIs only; remote image URLs are rejected
+- **Best for**: Low-latency open-weight model inference
+- **Setup**: [Cerebras Setup Guide](setup.md#cerebras)
+
 #### Groq
 - **Models**:
   - Llama 3: `llama3-70b-8192`, `llama3-8b-8192`, `llama-3.1-70b-versatile`, `llama-3.1-8b-instant`
@@ -108,6 +115,14 @@ OneLLM supports 21 providers, giving you access to 300+ language models through 
 - **Setup**: [Anyscale Setup Guide]({{ site.baseurl }}/setup.md#anyscale)
 
 ### 🌐 Specialized Providers
+
+#### Tinker (Thinking Machines)
+- **Models**: Inkling models, other Tinker base models, and saved fine-tuned checkpoints
+- **Format**: `tinker/thinkingmachines/Inkling-2-Mini:peft:65536:free` or `tinker/tinker://<run-id>/sampler_weights/000080`
+- **Features**: Streaming, model-dependent tool calling and vision, non-streaming reasoning output
+- **Limitations**: OpenAI-compatible API is beta; JSON mode uses prompting, not server-side enforcement; no embeddings
+- **Best for**: Evaluating fine-tunes and sampling from checkpoints
+- **Setup**: [Tinker Setup Guide](setup.md#tinker)
 
 #### X.AI (Grok)
 - **Models**:
@@ -379,6 +394,9 @@ Models are specified using a provider prefix to clearly identify the source:
 # Models with organization prefixes
 "together/meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo"
 "fireworks/accounts/fireworks/models/llama-v3p1-70b-instruct"
+"cerebras/gpt-oss-120b"
+"tinker/thinkingmachines/Inkling-2-Mini:peft:65536:free"
+"tinker/tinker://<run-id>/sampler_weights/000080"
 
 # Local models
 "ollama/llama3:latest"

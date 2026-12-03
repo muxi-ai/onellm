@@ -163,6 +163,18 @@ DEFAULT_CONFIG = {
             "timeout": 60,
             "max_retries": 3,
         },
+        "cerebras": {
+            "api_key": None,
+            "api_base": "https://api.cerebras.ai/v1",
+            "timeout": 30,
+            "max_retries": 3,
+        },
+        "tinker": {
+            "api_key": None,
+            "api_base": "https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1",
+            "timeout": 120,  # large models and freshly saved checkpoints can be slow to sample
+            "max_retries": 3,
+        },
         # Other providers will be added in future phases
     },
     "logging": {
@@ -193,6 +205,7 @@ def config_version() -> int:
     """
     return _config_version
 
+
 # Environment variables prefixes
 ENV_PREFIX = "ONELLM_"  # Prefix for OneLLM specific environment variables
 PROVIDER_API_KEY_ENV_MAP = {
@@ -212,6 +225,8 @@ PROVIDER_API_KEY_ENV_MAP = {
     "google": "GOOGLE_API_KEY",
     "cohere": "COHERE_API_KEY",
     "anyscale": "ANYSCALE_API_KEY",
+    "cerebras": "CEREBRAS_API_KEY",
+    "tinker": "TINKER_API_KEY",
 }
 
 
@@ -264,7 +279,7 @@ def _load_env_vars() -> None:
     for key in os.environ:
         if key.startswith(ENV_PREFIX):
             # Extract the config key by removing the prefix
-            config_key = key[len(ENV_PREFIX):].lower()
+            config_key = key[len(ENV_PREFIX) :].lower()
 
             # Handle nested configuration with double underscores
             segments = config_key.split("__")
