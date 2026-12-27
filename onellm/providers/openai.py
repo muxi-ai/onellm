@@ -81,6 +81,15 @@ class OpenAIProvider(Provider):
     # Realtime capabilities
     realtime_support = False  # No realtime API yet
 
+    # Name of the max-tokens field sent to /completions. OpenAI-compatible
+    # servers whose legacy completions endpoint only reads ``max_tokens``
+    # override this.
+    completions_max_tokens_param = "max_completion_tokens"
+
+    def _should_drop_temperature(self, model: str) -> bool:
+        """Whether to strip ``temperature``, which GPT-5 and o-series models reject."""
+        return model.startswith("gpt-5") or model.startswith("o")
+
     def __init__(self, **kwargs):
         """
         Initialize the OpenAI provider.
@@ -463,8 +472,7 @@ class OpenAIProvider(Provider):
         if "max_tokens" in kwargs:
             kwargs["max_completion_tokens"] = kwargs.pop("max_tokens")
 
-        # Remove temperature for GPT-5 and o-series models that don't support it
-        if model.startswith("gpt-5") or model.startswith("o"):
+        if self._should_drop_temperature(model):
             kwargs.pop("temperature", None)
 
         # Filter out client-side parameters that shouldn't be sent to the API
@@ -678,11 +686,10 @@ class OpenAIProvider(Provider):
             CompletionResponse or generator yielding completion chunks
         """
         # Handle max_tokens -> max_completion_tokens renaming for OpenAI API
-        if "max_tokens" in kwargs:
-            kwargs["max_completion_tokens"] = kwargs.pop("max_tokens")
+        if "max_tokens" in kwargs and self.completions_max_tokens_param != "max_tokens":
+            kwargs[self.completions_max_tokens_param] = kwargs.pop("max_tokens")
 
-        # Remove temperature for GPT-5 and o-series models that don't support it
-        if model.startswith("gpt-5") or model.startswith("o"):
+        if self._should_drop_temperature(model):
             kwargs.pop("temperature", None)
 
         # Filter out client-side parameters that shouldn't be sent to the API

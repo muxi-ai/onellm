@@ -35,7 +35,7 @@ class TestVertexAIProvider:
         assert provider.requires_api_key is False  # Uses service account
         # Vertex AI endpoint varies by project/region
         from urllib.parse import urlparse
-        assert urlparse(provider.api_base).hostname.endswith("googleapis.com")
+        assert urlparse(provider.api_base).hostname.endswith(".googleapis.com")
 
     @pytest.mark.asyncio
     async def test_create_chat_completion_basic(self, provider):
