@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## Unreleased
+
+### Dependency floors
+
+- `filelock>=4.3.0` (was `>=4.2.1`), for the lock-hijack and file-overwrite advisories fixed in 4.3.0.
+- Lockfile: `transformers` 5.27.1, which fixes GHSA-p9cj-vqc4-6qf6 in `transformers serve` (OneLLM does not use that command), `huggingface-hub` 2.8.0 and `filelock` 4.7.0.
+
 ## 0.20261203.0 - CI and release tooling refresh
 
 **Status**: Development Status :: 5 - Production/Stable
