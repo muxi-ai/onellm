@@ -27,7 +27,8 @@ while reusing all the OpenAI implementation logic.
 """
 
 from ..config import PROVIDER_API_KEY_ENV_MAP, get_provider_config
-from ..errors import AuthenticationError
+from ..errors import AuthenticationError, InvalidRequestError
+from ..types import Message
 from .openai import OpenAIProvider
 
 
@@ -80,7 +81,9 @@ class OpenAICompatibleProvider(OpenAIProvider):
             env_vars = PROVIDER_API_KEY_ENV_MAP.get(self.provider_name)
             if isinstance(env_vars, str):
                 env_vars = (env_vars,)
-            env_hint = " or ".join(env_vars) if env_vars else f"{self.provider_name.upper()}_API_KEY"
+            env_hint = (
+                " or ".join(env_vars) if env_vars else f"{self.provider_name.upper()}_API_KEY"
+            )
             raise AuthenticationError(
                 f"{self.provider_name.title()} API key is required. "
                 f"Set it via environment variable {env_hint} "
@@ -132,3 +135,35 @@ class OpenAICompatibleProvider(OpenAIProvider):
             Dict of special headers
         """
         return {}
+
+
+def require_inline_images(messages: list[Message], provider: str) -> list[Message]:
+    """
+    Pass image messages through, rejecting image URLs the server can't fetch.
+
+    For providers that only accept images as base64 ``data:`` URIs and decide
+    per model whether vision is supported. The model check is left to the
+    server because OpenAIProvider's vision allowlist only knows OpenAI models.
+
+    Raises:
+        InvalidRequestError: If an ``image_url`` part has no URL or points at
+            a remote resource.
+    """
+    for message in messages:
+        content = message.get("content")
+        if not isinstance(content, list):
+            continue
+        for item in content:
+            if not isinstance(item, dict) or item.get("type") != "image_url":
+                continue
+            image_url = item.get("image_url")
+            url = image_url.get("url") if isinstance(image_url, dict) else image_url
+            if not isinstance(url, str) or not url:
+                raise InvalidRequestError("Image URL must contain a 'url' field", provider=provider)
+            if not url.startswith("data:"):
+                raise InvalidRequestError(
+                    f"{provider} only accepts images as base64 data URIs "
+                    "(data:image/png;base64,...); it does not download image URLs.",
+                    provider=provider,
+                )
+    return messages

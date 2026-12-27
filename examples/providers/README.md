@@ -1,6 +1,6 @@
 # OneLLM Provider Examples
 
-This directory contains comprehensive examples for all 22 providers supported by OneLLM. Each example demonstrates the unique features and capabilities of that provider.
+This directory contains examples for 24 providers supported by OneLLM. Each example demonstrates the unique features and capabilities of that provider. In-process `local/` embeddings are covered in the [main documentation](../../docs/providers/README.md).
 
 ## 📚 Provider Examples
 
@@ -125,6 +125,17 @@ This directory contains comprehensive examples for all 22 providers supported by
     - Model loading, GPU acceleration
     - Token counting, performance tuning
     - Required: GGUF model files
+
+### New Providers
+
+23. **[Cerebras](cerebras_example.py)** - Wafer-scale inference
+    - Chat, streaming, JSON mode, tool calling, inline images
+    - Required: `CEREBRAS_API_KEY`
+
+24. **[Tinker (Thinking Machines)](tinker_example.py)** - Inkling and fine-tuned checkpoints
+    - Chat, streaming, reasoning output, base model completions
+    - Required: `TINKER_API_KEY`
+    - JSON mode uses prompting; streaming reasoning deltas are not exposed
 
 ## 🚀 Getting Started
 
