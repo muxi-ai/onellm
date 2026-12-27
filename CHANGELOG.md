@@ -1,6 +1,13 @@
 # CHANGELOG
 
-## Unreleased
+## 0.20261227.0 - Cerebras and Tinker providers; security floors
+
+**Status**: Development Status :: 5 - Production/Stable
+
+### New providers
+
+- **Cerebras** (`cerebras/<model>`, `CEREBRAS_API_KEY`): Shared Inference models and Dedicated endpoints, with JSON mode and tool calling. Vision accepts base64 data URIs only.
+- **Tinker** by Thinking Machines (`tinker/<id>`, `TINKER_API_KEY`): base models and `tinker://` checkpoints. The server ignores `response_format`, so JSON output is requested through the system prompt and is not guaranteed.
 
 ### Dependency floors
 
