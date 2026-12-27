@@ -36,10 +36,10 @@
 
 The library follows the OpenAI client API design pattern, making it familiar to developers already using OpenAI and enabling easy migration for existing applications. **Simply change your import statements and instantly gain access to hundreds of models** across dozens of providers while maintaining your existing code structure.
 
-With support for 22 implemented providers (and more planned), OneLLM gives you access to approximately 300+ unique language models through a single, consistent interface - from the latest proprietary models to open-source alternatives, all accessible through familiar OpenAI-compatible patterns.
+With support for 25 implemented providers (and more planned), OneLLM gives you access to approximately 300+ unique language models through a single, consistent interface - from the latest proprietary models to open-source alternatives, all accessible through familiar OpenAI-compatible patterns.
 
 > [!NOTE]
-> **Ready for Use**: OneLLM now supports 22 providers with 300+ models! From cloud APIs to local models, you can access them all through a single, unified interface. [Contributions are welcome](./CONTRIBUTING.md) to help add even more providers!
+> **Ready for Use**: OneLLM now supports 25 providers with 300+ models! From cloud APIs to local models, you can access them all through a single, unified interface. [Contributions are welcome](./CONTRIBUTING.md) to help add even more providers!
 
 ---
 
@@ -123,13 +123,14 @@ For more detailed examples, check out the [examples directory](./examples).
 
 ## 🌐 Supported Providers
 
-OneLLM currently supports **22 providers** with more on the way:
+OneLLM currently supports **25 providers** with more on the way:
 
-### Cloud API Providers (20)
+### Cloud API Providers (22)
 - **Anthropic** - Claude family of models
 - **Anyscale** - Configurable AI platform
 - **AWS Bedrock** - Access to multiple model families
 - **Azure OpenAI** - Microsoft-hosted OpenAI models
+- **Cerebras** - Wafer-scale inference for open-weight models
 - **Cohere** - Command models with RAG
 - **DeepSeek** - Chinese LLM provider
 - **Fireworks** - Fast inference platform
@@ -142,6 +143,7 @@ OneLLM currently supports **22 providers** with more on the way:
 - **OpenRouter** - Gateway to 100+ models
 - **Perplexity** - Search-augmented models
 - **Together AI** - Open-source model hosting
+- **Tinker (Thinking Machines)** - Inkling models and fine-tuned checkpoints
 - **Vercel AI Gateway** - Gateway to 100+ models from multiple providers
 - **Vertex AI** - Google Cloud's enterprise Gemini
 - **X.AI** - Grok models
@@ -867,6 +869,16 @@ Models are specified using a provider prefix to clearly identify the source:
     <td>Groq</td>
     <td><code>groq/{model}</code></td>
     <td><code>groq/llama3-70b</code></td>
+  </tr>
+  <tr>
+    <td>Cerebras</td>
+    <td><code>cerebras/{model-or-endpoint-id}</code></td>
+    <td><code>cerebras/gpt-oss-120b</code></td>
+  </tr>
+  <tr>
+    <td>Tinker</td>
+    <td><code>tinker/{model-or-checkpoint-id}</code></td>
+    <td><code>tinker/thinkingmachines/Inkling-2-Mini:peft:65536:free</code></td>
   </tr>
   <tr>
     <td>Mistral</td>
