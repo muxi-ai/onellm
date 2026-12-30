@@ -64,10 +64,10 @@ All models use the format `provider/model-name`:
 
 ```python
 # Examples
-"openai/gpt-4o-mini"
-"anthropic/claude-3-5-sonnet-20241022"
-"google/gemini-1.5-flash"
-"groq/llama3-8b-8192"
+"openai/gpt-5.4-mini"
+"anthropic/claude-sonnet-4-6"
+"google/gemini-3.6-flash"
+"groq/openai/gpt-oss-120b"
 ```
 
 ### Message Format
@@ -114,7 +114,7 @@ messages = [
     "id": "chatcmpl-123",
     "object": "chat.completion",
     "created": 1677652288,
-    "model": "openai/gpt-4o-mini",
+    "model": "openai/gpt-5.4-mini",
     "choices": [{
         "index": 0,
         "message": {
@@ -140,7 +140,7 @@ When `stream=True`, returns an iterator of chunks:
     "id": "chatcmpl-123",
     "object": "chat.completion.chunk",
     "created": 1677652288,
-    "model": "openai/gpt-4o-mini",
+    "model": "openai/gpt-5.4-mini",
     "choices": [{
         "index": 0,
         "delta": {
@@ -171,13 +171,13 @@ The client automatically detects the provider from the model name:
 ```python
 # Automatically uses OpenAI provider
 response = client.chat.completions.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[...]
 )
 
 # Automatically uses Anthropic provider
 response = client.chat.completions.create(
-    model="anthropic/claude-3",
+    model="anthropic/claude-sonnet-4-6",
     messages=[...]
 )
 ```
@@ -206,7 +206,7 @@ Override settings per request:
 
 ```python
 response = client.chat.completions.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[...],
     timeout=30,  # Override default timeout
     max_retries=5  # Override default retries

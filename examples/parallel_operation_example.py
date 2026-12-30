@@ -90,7 +90,7 @@ QUERIES = [
 
 async def process_single_query_async(
     query: str,
-    model: str = "openai/gpt-3.5-turbo"
+    model: str = "openai/gpt-5.4-mini"
 ) -> Dict[str, Any]:
     """
     Process a single query asynchronously.
@@ -126,7 +126,7 @@ async def process_single_query_async(
 
 async def process_all_queries_async(
     queries: List[str],
-    model: str = "openai/gpt-3.5-turbo"
+    model: str = "openai/gpt-5.4-mini"
 ) -> List[Dict[str, Any]]:
     """
     Process multiple queries concurrently using asyncio.gather.
@@ -197,7 +197,7 @@ def process_in_thread(
 
 def process_all_queries_threaded(
     queries: List[str],
-    model: str = "openai/gpt-3.5-turbo"
+    model: str = "openai/gpt-5.4-mini"
 ) -> List[Dict[str, Any]]:
     """
     Process multiple queries concurrently using thread pool via multitasking.
@@ -281,7 +281,7 @@ def parallel_post_process(
 
 async def combined_parallel_processing(
     queries: List[str],
-    model: str = "openai/gpt-3.5-turbo",
+    model: str = "openai/gpt-5.4-mini",
     max_workers: int = 4
 ) -> List[Dict[str, Any]]:
     """

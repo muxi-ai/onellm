@@ -107,28 +107,6 @@ class TestOllamaProvider:
             provider._parse_ollama_model("llama3:8b@server:port")
         assert "Invalid endpoint format" in str(exc.value)
 
-    def test_is_vision_model(self):
-        """Test vision model detection."""
-        provider = OllamaProvider()
-
-        # Vision models
-        assert provider._is_vision_model("llava")
-        assert provider._is_vision_model("llava:latest")
-        assert provider._is_vision_model("bakllava:34b")
-        assert provider._is_vision_model("llava-llama3:latest")
-        assert provider._is_vision_model("llava-phi3")
-        assert provider._is_vision_model("moondream:latest")
-        assert provider._is_vision_model("llama3.2-vision:11b")
-
-        # Vision models with endpoints
-        assert provider._is_vision_model("llava:latest@server:11434")
-        assert provider._is_vision_model("llama3.2-vision:11b@10.0.0.5:11434")
-
-        # Non-vision models
-        assert not provider._is_vision_model("llama3:8b")
-        assert not provider._is_vision_model("mistral:7b")
-        assert not provider._is_vision_model("mixtral:8x7b")
-
     @pytest.mark.asyncio
     async def test_check_model_available_success(self):
         """Test checking model availability - success case."""
@@ -318,7 +296,9 @@ class TestOllamaProvider:
                 assert data["options"]["num_gpu"] == 1
                 assert data["options"]["num_thread"] == 8
                 assert data["options"]["num_ctx"] == 2048
-                assert data["options"]["temperature"] == 0.1
+                # Ollama ignores temperature inside "options"
+                assert data["temperature"] == 0.1
+                assert "temperature" not in data["options"]
 
     @pytest.mark.asyncio
     async def test_error_handling_connection_error(self):

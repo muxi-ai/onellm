@@ -36,7 +36,7 @@
 # This example leverages OneLLM's support for:
 # - AudioTranscription API
 # - Synchronous API interface
-# - Provider-specific models (Whisper)
+# - Provider-specific models (gpt-transcribe)
 # - Response format configuration
 #
 # RELATED EXAMPLES:
@@ -49,7 +49,7 @@
 # ------------
 # - OneLLM
 # - Audio file to transcribe (examples/audio/sample.mp3)
-# - OpenAI API key with access to Whisper models
+# - OpenAI API key with access to gpt-transcribe
 #
 # EXPECTED OUTPUT:
 # ---------------
@@ -111,7 +111,7 @@ def main():
     # Using the synchronous API to wait for results
     result = AudioTranscription.create_sync(
         file=str(audio_file),  # Convert Path to string as required by the API
-        model="openai/whisper-1"  # Specify the model in provider/model format
+        model="openai/gpt-transcribe"  # Specify the model in provider/model format
     )
 
     print("\n--- Basic Transcription ---")
@@ -120,14 +120,14 @@ def main():
     # Transcription with more options - demonstrating additional parameters
     result_with_options = AudioTranscription.create_sync(
         file=str(audio_file),
-        model="openai/whisper-1",
+        model="openai/gpt-transcribe",
         language="en",  # Optionally specify language for better accuracy
         prompt="This is a technical discussion",  # Guide the transcription with context
-        response_format="text"  # Get simple text response instead of JSON
+        response_format="text"  # Same "text" key in the result
     )
 
     print("\n--- Transcription with Options ---")
-    print(result_with_options)  # With response_format="text", this is directly the transcribed text
+    print(result_with_options["text"])
 
 if __name__ == "__main__":
     main()

@@ -19,7 +19,7 @@ def basic_chat_completion():
     print("=== Basic Chat Completion ===")
 
     response = client.chat.completions.create(
-        model="deepseek/deepseek-chat",
+        model="deepseek/deepseek-flash",
         messages=[
             {"role": "system", "content": "You are a helpful multilingual assistant."},
             {"role": "user", "content": "What makes DeepSeek unique in the global AI landscape?"},
@@ -36,7 +36,7 @@ def streaming_example():
     print("\n=== Streaming Example ===")
 
     stream = client.chat.completions.create(
-        model="deepseek/deepseek-chat",
+        model="deepseek/deepseek-flash",
         messages=[
             {
                 "role": "user",
@@ -68,7 +68,7 @@ def multilingual_example():
 
     for lang, question in languages:
         response = client.chat.completions.create(
-            model="deepseek/deepseek-chat",
+            model="deepseek/deepseek-flash",
             messages=[{"role": "user", "content": f"{question} (Please answer in {lang})"}],
             max_tokens=100,
             temperature=0.5,
@@ -83,7 +83,7 @@ def code_generation_example():
     print("\n=== Code Generation Example ===")
 
     response = client.chat.completions.create(
-        model="deepseek/deepseek-coder",  # Using coder model if available
+        model="deepseek/deepseek-flash",  # Using coder model if available
         messages=[
             {
                 "role": "user",
@@ -122,7 +122,7 @@ def chinese_specific_example():
 
     for task_info in tasks:
         response = client.chat.completions.create(
-            model="deepseek/deepseek-chat",
+            model="deepseek/deepseek-flash",
             messages=[{"role": "user", "content": task_info["prompt"]}],
             max_tokens=200,
         )
@@ -137,7 +137,7 @@ def mathematical_reasoning_example():
     print("\n=== Mathematical Reasoning ===")
 
     response = client.chat.completions.create(
-        model="deepseek/deepseek-chat",
+        model="deepseek/deepseek-flash",
         messages=[
             {
                 "role": "user",
@@ -160,7 +160,7 @@ def json_output_example():
     print("\n=== JSON Output Example ===")
 
     response = client.chat.completions.create(
-        model="deepseek/deepseek-chat",
+        model="deepseek/deepseek-flash",
         messages=[
             {"role": "system", "content": "You are a helpful assistant that outputs valid JSON."},
             {
@@ -181,9 +181,7 @@ def different_deepseek_models():
     print("\n=== Different DeepSeek Models ===")
 
     models = [
-        ("deepseek/deepseek-chat", "DeepSeek Chat (general purpose)"),
-        ("deepseek/deepseek-coder", "DeepSeek Coder (code generation)"),
-        ("deepseek/deepseek-llm-67b-chat", "DeepSeek 67B (if available)"),
+        ("deepseek/deepseek-flash", "DeepSeek Flash (general purpose)"),
     ]
 
     prompt = "What is the difference between machine learning and deep learning?"
@@ -216,7 +214,7 @@ def conversation_example():
     ]
 
     response = client.chat.completions.create(
-        model="deepseek/deepseek-chat", messages=messages, max_tokens=300
+        model="deepseek/deepseek-flash", messages=messages, max_tokens=300
     )
 
     print("Conversation about Chinese philosophy:")

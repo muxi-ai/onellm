@@ -61,7 +61,15 @@ from ..models import (
 from ..types import Message
 from ..types.common import ImageGenerationResult, TranscriptionResult
 from ..utils.retry import RetryConfig, retry_async
+from . import _openai_responses
 from .base import Provider, register_provider
+from .openai import (
+    _TEXT_ONLY_MODEL_RE,
+    SAMPLING_PARAMS,
+    is_reasoning_model,
+    needs_responses_api,
+    rejects_sampling_params,
+)
 
 
 class AzureProvider(Provider):
@@ -192,6 +200,10 @@ class AzureProvider(Provider):
         endpoint = deployment_config.get("endpoint", self.endpoint).rstrip("/")
         deployment = deployment_config.get("deployment")
         api_version = deployment_config.get("api_version", self.api_version)
+
+        # The Responses API takes the deployment as "model" in the request body
+        if path == "/responses":
+            return f"{endpoint}/openai/v1/responses"
 
         # Azure OpenAI URL format
         base_path = f"/openai/deployments/{deployment}{path}"
@@ -421,21 +433,38 @@ class AzureProvider(Provider):
         # Process messages for vision models if needed
         processed_messages = self._process_messages_for_vision(messages, model)
 
+        # These rules depend on the model name, so they only work for deployments
+        # that are named after their model.
+        if is_reasoning_model(model) and "max_tokens" in kwargs:
+            kwargs["max_completion_tokens"] = kwargs.pop("max_tokens")
+        if rejects_sampling_params(model, kwargs.get("reasoning_effort")):
+            for param in SAMPLING_PARAMS:
+                kwargs.pop(param, None)
+
         # Set up the request data (remove model since Azure uses deployment name in URL)
         data = {
             "messages": processed_messages,
             "stream": stream,
             **kwargs,
         }
+        path = "/chat/completions"
+        use_responses = needs_responses_api(model, kwargs)
+        if use_responses:
+            path = "/responses"
+            deployment = self._get_deployment_config(model).get("deployment") or model
+            data = _openai_responses.build_request(processed_messages, deployment, stream, kwargs)
 
         # Make the request
         if stream:
             # Handle streaming response
             async def chunk_generator() -> AsyncGenerator[ChatCompletionChunk, None]:
                 """Generator function to process streaming chunks"""
-                async for chunk in await self._make_request(
-                    method="POST", path="/chat/completions", model=model, data=data, stream=True
-                ):
+                chunks = await self._make_request(
+                    method="POST", path=path, model=model, data=data, stream=True
+                )
+                if use_responses:
+                    chunks = _openai_responses.convert_stream(chunks)
+                async for chunk in chunks:
                     if chunk:
                         # Skip empty chunks
                         if "choices" not in chunk or not chunk["choices"]:
@@ -477,8 +506,10 @@ class AzureProvider(Provider):
         else:
             # Handle non-streaming response
             response_data = await self._make_request(
-                method="POST", path="/chat/completions", model=model, data=data
+                method="POST", path=path, model=model, data=data
             )
+            if use_responses:
+                response_data = _openai_responses.convert_response(response_data)
 
             # Transform choices into our model format
             choices = []
@@ -533,23 +564,11 @@ class AzureProvider(Provider):
         if not has_images:
             return messages
 
-        # Check if model supports vision
-        # List of models known to support vision capabilities
-        vision_models = {
-            "gpt-4-vision-preview",
-            "gpt-4-turbo",
-            "gpt-4o",
-            "gpt-4o-mini",
-            "gpt-4v",
-        }
-        # Check if the model supports vision
-        model_supports_vision = any(vm in model.lower() for vm in vision_models)
-
-        # Raise error if trying to use images with a non-vision model
-        if not model_supports_vision:
+        # Raise error if trying to use images with a known text-only model
+        if _TEXT_ONLY_MODEL_RE.match(model):
             raise InvalidRequestError(
                 f"Model '{model}' does not support vision inputs. "
-                f"Use a vision-capable model like 'gpt-4-vision-preview' or 'gpt-4o'."
+                f"Use a vision-capable model like 'gpt-6-luna'."
             )
 
         # Process each message to ensure image_url formats are correct

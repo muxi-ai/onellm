@@ -37,7 +37,7 @@
 # This example leverages OneLLM's support for:
 # - AudioTranslation API
 # - Synchronous API interface
-# - Provider-specific models (Whisper)
+# - Provider-specific models (gpt-transcribe)
 # - Response format configuration
 #
 # RELATED EXAMPLES:
@@ -50,7 +50,7 @@
 # ------------
 # - OneLLM
 # - Audio file in a foreign language (examples/audio/foreign_language.mp3)
-# - OpenAI API key with access to Whisper models
+# - OpenAI API key with access to gpt-transcribe
 #
 # EXPECTED OUTPUT:
 # ---------------
@@ -113,7 +113,7 @@ def main():
     # Just specify the file and model to use
     result = AudioTranslation.create_sync(
         file=str(audio_file),
-        model="openai/whisper-1"
+        model="openai/gpt-transcribe"
     )
 
     print("\n--- Basic Translation to English ---")
@@ -121,16 +121,16 @@ def main():
 
     # Translation with more options - demonstrating additional parameters
     # Adding a prompt can help guide the translation for better context understanding
-    # Specifying response_format as "text" returns a simple text string instead of a dictionary
+    # With response_format="text" the result still has a "text" key
     result_with_options = AudioTranslation.create_sync(
         file=str(audio_file),
-        model="openai/whisper-1",
+        model="openai/gpt-transcribe",
         prompt="This is a conversation about technology",  # Guide the translation
-        response_format="text"  # Get simple text response
+        response_format="text"  # Plain text from the API
     )
 
     print("\n--- Translation with Options ---")
-    print(result_with_options)
+    print(result_with_options["text"])
 
     # Note: Unlike transcription, translation always outputs English text
     # regardless of the source language in the audio file.

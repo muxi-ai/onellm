@@ -57,17 +57,6 @@ class OllamaProvider(OpenAICompatibleProvider):
     # Ollama doesn't require API keys
     requires_api_key = False
 
-    # Vision models in Ollama
-    vision_models = [
-        "llava",
-        "bakllava",
-        "llava-llama3",
-        "llava-phi3",
-        "moondream",
-        "minicpm-v",
-        "llama3.2-vision",
-    ]
-
     def __init__(self, **kwargs):
         """
         Initialize the Ollama provider.
@@ -243,23 +232,6 @@ class OllamaProvider(OpenAICompatibleProvider):
             # Restore original api_base
             self.api_base = original_api_base
 
-    def _is_vision_model(self, model: str) -> bool:
-        """
-        Check if a model supports vision/multimodal input.
-
-        Args:
-            model: Model name
-
-        Returns:
-            True if model supports vision
-        """
-        # Remove endpoint suffix if present
-        clean_model, _ = self._parse_ollama_model(model)
-
-        # Check if any vision model keyword is in the model name
-        model_lower = clean_model.lower()
-        return any(vision_model in model_lower for vision_model in self.vision_models)
-
     async def create_chat_completion(
         self, messages: list[Message], model: str, stream: bool = False, **kwargs
     ) -> ChatCompletionResponse | AsyncGenerator[ChatCompletionChunk, None]:
@@ -277,11 +249,9 @@ class OllamaProvider(OpenAICompatibleProvider):
         Returns:
             ChatCompletionResponse or async generator of chunks
         """
-        # Set vision support based on model
-        self.vision_support = self._is_vision_model(model)
-
-        # Ollama-specific parameters that might be passed
-        ollama_params = ["num_gpu", "num_thread", "num_ctx", "temperature", "top_k", "top_p"]
+        # Ollama-specific parameters that might be passed. temperature and top_p stay
+        # at the top level: Ollama's OpenAI endpoint does not read them from "options".
+        ollama_params = ["num_gpu", "num_thread", "num_ctx", "top_k"]
 
         # Extract Ollama-specific params from kwargs
         options = {}

@@ -19,7 +19,7 @@ def basic_chat_completion():
     print("=== Basic Chat Completion ===")
 
     response = client.chat.completions.create(
-        model="anthropic/claude-3-5-sonnet-20241022",
+        model="anthropic/claude-sonnet-4-6",
         messages=[
             {"role": "system", "content": "You are a helpful AI assistant."},
             {
@@ -39,7 +39,7 @@ def streaming_example():
     print("\n=== Streaming Example ===")
 
     stream = client.chat.completions.create(
-        model="anthropic/claude-3-5-sonnet-20241022",
+        model="anthropic/claude-sonnet-4-6",
         messages=[{"role": "user", "content": "Write a haiku about artificial intelligence."}],
         stream=True,
         max_tokens=100,
@@ -74,7 +74,7 @@ def multi_turn_conversation():
     ]
 
     response = client.chat.completions.create(
-        model="anthropic/claude-3-haiku-20240307",  # Using Haiku for faster responses
+        model="anthropic/claude-haiku-4-5",  # Using Haiku for faster responses
         messages=messages,
         max_tokens=300,
     )
@@ -87,7 +87,7 @@ def json_output_example():
     print("\n=== JSON Output Example ===")
 
     response = client.chat.completions.create(
-        model="anthropic/claude-3-5-sonnet-20241022",
+        model="anthropic/claude-sonnet-4-6",
         messages=[
             {"role": "system", "content": "You are a helpful assistant that outputs valid JSON."},
             {
@@ -108,7 +108,7 @@ def code_generation_example():
     print("\n=== Code Generation Example ===")
 
     response = client.chat.completions.create(
-        model="anthropic/claude-3-5-sonnet-20241022",
+        model="anthropic/claude-sonnet-4-6",
         messages=[
             {
                 "role": "user",
@@ -130,9 +130,8 @@ def different_claude_models():
     print("\n=== Different Claude Models ===")
 
     models = [
-        ("anthropic/claude-3-5-sonnet-20241022", "Claude 3.5 Sonnet (most capable)"),
-        ("anthropic/claude-3-haiku-20240307", "Claude 3 Haiku (fastest)"),
-        ("anthropic/claude-3-opus-20240229", "Claude 3 Opus (highly capable)"),
+        ("anthropic/claude-sonnet-4-6", "Claude Sonnet 4.6 (balanced)"),
+        ("anthropic/claude-haiku-4-5", "Claude Haiku 4.5 (fastest)"),
     ]
 
     prompt = "In one sentence, what is machine learning?"

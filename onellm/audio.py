@@ -44,7 +44,7 @@ class AudioTranscription:
     async def create(
         cls,
         file: str | bytes | IO[bytes],
-        model: str = "openai/whisper-1",
+        model: str = "openai/gpt-transcribe",
         fallback_models: list[str] | None = None,
         fallback_config: dict | None = None,
         **kwargs
@@ -58,14 +58,16 @@ class AudioTranscription:
 
         Args:
             file: Audio file to transcribe (path, bytes, or file-like object)
-            model: Model ID in format "provider/model" (default: "openai/whisper-1")
+            model: Model ID in format "provider/model" (default: "openai/gpt-transcribe")
             fallback_models: Optional list of models to try if the primary model fails
             fallback_config: Optional configuration for fallback behavior
             **kwargs: Additional parameters:
                 - language: Optional language code (e.g., "en")
+                - languages: Optional list of expected language codes (gpt-transcribe)
+                - keywords: Optional list of terms to expect (gpt-transcribe)
                 - prompt: Optional text to guide transcription
-                - response_format: Format of the response ("json", "text", "srt",
-                  "verbose_json", "vtt")
+                - response_format: "json" or "text". Whisper models also take "srt",
+                  "verbose_json" and "vtt"
                 - temperature: Temperature for sampling
 
         Returns:
@@ -91,7 +93,7 @@ class AudioTranscription:
     def create_sync(
         cls,
         file: str | bytes | IO[bytes],
-        model: str = "openai/whisper-1",
+        model: str = "openai/gpt-transcribe",
         fallback_models: list[str] | None = None,
         fallback_config: dict | None = None,
         **kwargs
@@ -105,7 +107,7 @@ class AudioTranscription:
 
         Args:
             file: Audio file to transcribe (path, bytes, or file-like object)
-            model: Model ID in format "provider/model" (default: "openai/whisper-1")
+            model: Model ID in format "provider/model" (default: "openai/gpt-transcribe")
             fallback_models: Optional list of models to try if the primary model fails
             fallback_config: Optional configuration for fallback behavior
             **kwargs: Additional parameters as in create()
@@ -136,7 +138,7 @@ class AudioTranslation:
     async def create(
         cls,
         file: str | bytes | IO[bytes],
-        model: str = "openai/whisper-1",
+        model: str = "openai/gpt-transcribe",
         fallback_models: list[str] | None = None,
         fallback_config: dict | None = None,
         **kwargs
@@ -150,14 +152,16 @@ class AudioTranslation:
 
         Args:
             file: Audio file to translate (path, bytes, or file-like object)
-            model: Model ID in format "provider/model" (default: "openai/whisper-1")
+            model: Model ID in format "provider/model" (default: "openai/gpt-transcribe")
             fallback_models: Optional list of models to try if the primary model fails
             fallback_config: Optional configuration for fallback behavior
             **kwargs: Additional parameters:
                 - prompt: Optional text to guide translation
-                - response_format: Format of the response ("json", "text", "srt",
-                  "verbose_json", "vtt")
+                - response_format: "json" or "text". Whisper models also take "srt",
+                  "verbose_json" and "vtt"
                 - temperature: Temperature for sampling
+                - translation_model: Text model that translates the transcript
+                  (gpt-transcribe only)
 
         Returns:
             Translation result with text in English
@@ -182,7 +186,7 @@ class AudioTranslation:
     def create_sync(
         cls,
         file: str | bytes | IO[bytes],
-        model: str = "openai/whisper-1",
+        model: str = "openai/gpt-transcribe",
         fallback_models: list[str] | None = None,
         fallback_config: dict | None = None,
         **kwargs
@@ -196,7 +200,7 @@ class AudioTranslation:
 
         Args:
             file: Audio file to translate (path, bytes, or file-like object)
-            model: Model ID in format "provider/model" (default: "openai/whisper-1")
+            model: Model ID in format "provider/model" (default: "openai/gpt-transcribe")
             fallback_models: Optional list of models to try if the primary model fails
             fallback_config: Optional configuration for fallback behavior
             **kwargs: Additional parameters as in create()

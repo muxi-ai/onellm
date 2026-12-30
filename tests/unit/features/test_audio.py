@@ -1,5 +1,3 @@
-import pytest
-
 """
 Tests for the audio functionality in the OpenAI provider.
 
@@ -16,7 +14,7 @@ from onellm.errors import InvalidRequestError
 from onellm.providers.openai import OpenAIProvider
 
 
-class TestAudioCapabilities(unittest.TestCase):
+class TestAudioCapabilities(unittest.IsolatedAsyncioTestCase):
     """Tests for audio capabilities in the OpenAI provider."""
 
     def setUp(self):
@@ -78,7 +76,6 @@ class TestAudioCapabilities(unittest.TestCase):
             content_type = self.provider._guess_audio_content_type(filename)
             self.assertEqual(content_type, expected_type)
 
-    @pytest.mark.asyncio
     @mock.patch("onellm.providers.openai.OpenAIProvider._make_request")
     async def test_create_transcription(self, mock_make_request):
         """Test creating a transcription."""
@@ -115,7 +112,6 @@ class TestAudioCapabilities(unittest.TestCase):
         self.assertEqual(kwargs["files"]["file"]["filename"], "test.mp3")
         self.assertEqual(kwargs["files"]["file"]["content_type"], "audio/mpeg")
 
-    @pytest.mark.asyncio
     @mock.patch("onellm.providers.openai.OpenAIProvider._make_request")
     async def test_create_translation(self, mock_make_request):
         """Test creating a translation."""
@@ -149,63 +145,35 @@ class TestAudioCapabilities(unittest.TestCase):
         self.assertEqual(kwargs["files"]["file"]["filename"], "test.mp3")
         self.assertEqual(kwargs["files"]["file"]["content_type"], "audio/mpeg")
 
-    @mock.patch("onellm.providers.get_provider")
-    @pytest.mark.asyncio
-    @mock.patch("onellm.audio.parse_model_name")
-    async def test_audio_transcription_class(self, mock_parse_model_name, mock_get_provider):
-        """Test the AudioTranscription class."""
-        # Mock the provider and method
-        mock_provider = mock.Mock()
-        mock_result = {"text": "This is a test transcription."}
-        mock_provider.create_transcription.return_value = mock_result
+    async def test_audio_transcription_class(self):
+        """Test that AudioTranscription passes the call to the provider."""
+        provider = mock.AsyncMock()
+        with mock.patch(
+            "onellm.audio.get_provider_with_fallbacks",
+            return_value=(provider, "gpt-transcribe"),
+        ) as get_provider:
+            result = await AudioTranscription.create(file="test.mp3", language="en")
 
-        # Set up the mocks
-        mock_parse_model_name.return_value = ("openai", "whisper-1")
-        mock_get_provider.return_value = mock_provider
-
-        # Call the method
-        result = await AudioTranscription.create(
-            file="test.mp3", model="openai/whisper-1", language="en"
+        self.assertEqual(get_provider.call_args.kwargs["primary_model"], "openai/gpt-transcribe")
+        provider.create_transcription.assert_awaited_once_with(
+            "test.mp3", "gpt-transcribe", language="en"
         )
+        self.assertIs(result, provider.create_transcription.return_value)
 
-        # Check the result
-        self.assertEqual(result, mock_result)
+    async def test_audio_translation_class(self):
+        """Test that AudioTranslation passes the call to the provider."""
+        provider = mock.AsyncMock()
+        with mock.patch(
+            "onellm.audio.get_provider_with_fallbacks",
+            return_value=(provider, "gpt-transcribe"),
+        ) as get_provider:
+            result = await AudioTranslation.create(file="test.mp3", prompt="Technical")
 
-        # Check that the correct provider method was called
-        mock_parse_model_name.assert_called_with("openai/whisper-1")
-        mock_get_provider.assert_called_with("openai")
-        mock_provider.create_transcription.assert_called_with(
-            "test.mp3", "whisper-1", language="en"
+        self.assertEqual(get_provider.call_args.kwargs["primary_model"], "openai/gpt-transcribe")
+        provider.create_translation.assert_awaited_once_with(
+            "test.mp3", "gpt-transcribe", prompt="Technical"
         )
-
-    @mock.patch("onellm.providers.get_provider")
-    @pytest.mark.asyncio
-    @mock.patch("onellm.audio.parse_model_name")
-    async def test_audio_translation_class(self, mock_parse_model_name, mock_get_provider):
-        """Test the AudioTranslation class."""
-        # Mock the provider and method
-        mock_provider = mock.Mock()
-        mock_result = {"text": "This is a test translation."}
-        mock_provider.create_translation.return_value = mock_result
-
-        # Set up the mocks
-        mock_parse_model_name.return_value = ("openai", "whisper-1")
-        mock_get_provider.return_value = mock_provider
-
-        # Call the method
-        result = await AudioTranslation.create(
-            file="test.mp3", model="openai/whisper-1", prompt="Technical discussion"
-        )
-
-        # Check the result
-        self.assertEqual(result, mock_result)
-
-        # Check that the correct provider method was called
-        mock_parse_model_name.assert_called_with("openai/whisper-1")
-        mock_get_provider.assert_called_with("openai")
-        mock_provider.create_translation.assert_called_with(
-            "test.mp3", "whisper-1", prompt="Technical discussion"
-        )
+        self.assertIs(result, provider.create_translation.return_value)
 
 
 if __name__ == "__main__":

@@ -17,7 +17,7 @@ from onellm import OpenAI
 client = OpenAI()
 
 response = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5.4-mini",
     messages=[
         {"role": "user", "content": "Hello, how are you?"}
     ]
@@ -68,9 +68,9 @@ def create(
 
 - **model** (str): Model identifier in format `provider/model`
   ```python
-  model = "openai/gpt-4o-mini"
-  model = "anthropic/claude-3-5-sonnet-20241022"
-  model = "google/gemini-1.5-flash"
+  model = "openai/gpt-5.4-mini"
+  model = "anthropic/claude-sonnet-4-6"
+  model = "google/gemini-3.6-flash"
   ```
 
 ### Optional Parameters
@@ -165,7 +165,7 @@ def create(
 
 ```python
 response = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5.4-mini",
     messages=[{"role": "user", "content": "Hello"}]
 )
 
@@ -182,7 +182,7 @@ print(response.usage['total_tokens'])  # Token usage
 
 ```python
 stream = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5.4-mini",
     messages=[{"role": "user", "content": "Count to 5"}],
     stream=True
 )
@@ -260,7 +260,7 @@ Force JSON output:
 
 ```python
 response = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5.4-mini",
     messages=[
         {"role": "system", "content": "Output valid JSON only"},
         {"role": "user", "content": "List 3 colors with hex codes"}
@@ -275,7 +275,7 @@ Let the model call functions:
 
 ```python
 response = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5.4-mini",
     messages=[{"role": "user", "content": "What's the weather in NYC?"}],
     tools=[{
         "type": "function",
@@ -311,12 +311,12 @@ messages = []
 
 # First turn
 messages.append({"role": "user", "content": "My name is Alice"})
-response1 = client.chat.completions.create(model="openai/gpt-4o-mini", messages=messages)
+response1 = client.chat.completions.create(model="openai/gpt-5.4-mini", messages=messages)
 messages.append(response1.choices[0].message)
 
 # Second turn
 messages.append({"role": "user", "content": "What's my name?"})
-response2 = client.chat.completions.create(model="openai/gpt-4o-mini", messages=messages)
+response2 = client.chat.completions.create(model="openai/gpt-5.4-mini", messages=messages)
 # Response: "Your name is Alice"
 ```
 
@@ -326,7 +326,7 @@ Generate multiple responses:
 
 ```python
 response = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5.4-mini",
     messages=[{"role": "user", "content": "Give me a creative name"}],
     n=3,  # Generate 3 options
     temperature=0.9
@@ -372,7 +372,7 @@ for i, choice in enumerate(response.choices):
 ### Creative Writing
 ```python
 response = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5.4-mini",
     messages=[
         {"role": "system", "content": "You are a creative writer."},
         {"role": "user", "content": "Write a haiku about programming"}
@@ -385,7 +385,7 @@ response = client.chat.completions.create(
 ### Code Generation
 ```python
 response = client.chat.completions.create(
-    model="anthropic/claude-3-5-sonnet-20241022",
+    model="anthropic/claude-sonnet-4-6",
     messages=[
         {"role": "system", "content": "You are an expert programmer."},
         {"role": "user", "content": "Write a Python function to sort a list"}
@@ -398,7 +398,7 @@ response = client.chat.completions.create(
 ### Data Extraction
 ```python
 response = client.chat.completions.create(
-    model="google/gemini-1.5-pro",
+    model="google/gemini-3.6-flash",
     messages=[
         {"role": "system", "content": "Extract structured data as JSON."},
         {"role": "user", "content": "John Doe, 30 years old, john@example.com"}
@@ -411,7 +411,7 @@ response = client.chat.completions.create(
 ### Multi-modal with Audio
 ```python
 response = client.chat.completions.create(
-    model="anthropic/claude-3-sonnet",
+    model="anthropic/claude-sonnet-4-6",
     messages=[
         {
             "role": "user", 
@@ -428,9 +428,9 @@ response = client.chat.completions.create(
 ```python
 # Use multiple models with automatic fallback
 response = client.chat.completions.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "Explain quantum computing"}],
-    fallback_models=["anthropic/claude-3-opus", "mistral/mistral-large"]
+    fallback_models=["anthropic/claude-sonnet-4-6", "mistral/mistral-large-latest"]
 )
 ```
 
@@ -438,10 +438,10 @@ response = client.chat.completions.create(
 ```python
 # Enhanced reliability with retries before fallback
 response = client.chat.completions.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "Explain quantum computing"}],
-    retries=3,  # Try gpt-4 up to 3 additional times before failing or using fallbacks
-    fallback_models=["anthropic/claude-3-opus", "mistral/mistral-large"]
+    retries=3,  # Try gpt-5.4 up to 3 additional times before failing or using fallbacks
+    fallback_models=["anthropic/claude-sonnet-4-6", "mistral/mistral-large-latest"]
 )
 ```
 

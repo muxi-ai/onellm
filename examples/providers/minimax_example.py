@@ -13,7 +13,7 @@ import os
 from onellm import OpenAI
 
 # Initialize the client (it automatically detects MiniMax from the model name)
-# Uses MINMAX_API_KEY environment variable by default
+# Uses MINIMAX_API_KEY environment variable by default
 client = OpenAI()
 
 
@@ -22,7 +22,7 @@ def basic_chat_completion():
     print("=== Basic Chat Completion ===")
 
     response = client.chat.completions.create(
-        model="minimax/MiniMax-M2",
+        model="minimax/MiniMax-M4",
         messages=[
             {"role": "system", "content": "You are a helpful AI assistant."},
             {
@@ -42,7 +42,7 @@ def streaming_example():
     print("\n=== Streaming Example ===")
 
     stream = client.chat.completions.create(
-        model="minimax/MiniMax-M2",
+        model="minimax/MiniMax-M4",
         messages=[{"role": "user", "content": "Write a haiku about artificial intelligence."}],
         stream=True,
         max_tokens=100,
@@ -60,7 +60,7 @@ def interleaved_thinking_example():
     print("\n=== Interleaved Thinking Example ===")
 
     response = client.chat.completions.create(
-        model="minimax/MiniMax-M2",
+        model="minimax/MiniMax-M4",
         messages=[
             {
                 "role": "user",
@@ -101,7 +101,7 @@ def multi_turn_conversation():
     ]
 
     response = client.chat.completions.create(
-        model="minimax/MiniMax-M2", messages=messages, max_tokens=300
+        model="minimax/MiniMax-M4", messages=messages, max_tokens=300
     )
 
     print(f"MiniMax's explanation: {response.choices[0].message['content']}")
@@ -112,7 +112,7 @@ def reasoning_task_example():
     print("\n=== Advanced Reasoning Example ===")
 
     response = client.chat.completions.create(
-        model="minimax/MiniMax-M2",
+        model="minimax/MiniMax-M4",
         messages=[
             {
                 "role": "user",
@@ -137,7 +137,7 @@ def code_generation_example():
     print("\n=== Code Generation Example ===")
 
     response = client.chat.completions.create(
-        model="minimax/MiniMax-M2",
+        model="minimax/MiniMax-M4",
         messages=[
             {
                 "role": "user",
@@ -159,8 +159,8 @@ def model_variants_example():
     print("\n=== Different MiniMax Models ===")
 
     models = [
-        ("minimax/MiniMax-M2", "MiniMax-M2 (Agentic capabilities, advanced reasoning)"),
-        ("minimax/MiniMax-M2-Stable", "MiniMax-M2-Stable (High concurrency, commercial use)"),
+        ("minimax/MiniMax-M4", "MiniMax-M4 (most capable)"),
+        ("minimax/MiniMax-M3.1-Flash", "MiniMax-M3.1-Flash (fast)"),
     ]
 
     prompt = "In one sentence, what is machine learning?"
@@ -193,7 +193,7 @@ def json_output_example():
     print("\n=== JSON Output Example ===")
 
     response = client.chat.completions.create(
-        model="minimax/MiniMax-M2",
+        model="minimax/MiniMax-M4",
         messages=[
             {
                 "role": "system",
@@ -218,8 +218,8 @@ def main():
     print("MiniMax Provider Examples\n")
 
     # Check if API key is set
-    if not os.environ.get("MINMAX_API_KEY"):
-        print("Please set MINMAX_API_KEY environment variable")
+    if not os.environ.get("MINIMAX_API_KEY"):
+        print("Please set MINIMAX_API_KEY environment variable")
         print("Get your API key from: https://platform.minimax.io/")
         return
 

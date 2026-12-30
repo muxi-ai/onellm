@@ -45,7 +45,7 @@ class MinimaxProvider(AnthropicCompatibleProvider):
     json_mode_support = False  # Anthropic doesn't have explicit JSON mode
 
     # Multi-modal capabilities
-    vision_support = False  # MiniMax M2 doesn't support vision through Anthropic API yet
+    vision_support = True  # MiniMax M3 and later support images
     audio_input_support = False  # No audio support
     video_input_support = False  # No video support
 

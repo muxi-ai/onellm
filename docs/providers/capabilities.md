@@ -130,7 +130,7 @@ Process images alongside text:
 - **Vertex AI**: Gemini models
 
 ### Audio Processing
-- **OpenAI**: Whisper (transcription), TTS
+- **OpenAI**: gpt-transcribe (transcription, translation), TTS
 - **Google**: Speech services
 - **Azure**: Full audio support
 - **Vertex AI**: Speech services
@@ -212,9 +212,9 @@ Run models on your hardware:
 ## Special Features
 
 ### OpenAI
-- DALL-E image generation
+- GPT Image generation
 - GPT-4 with vision
-- Whisper transcription
+- Audio transcription and translation (gpt-transcribe)
 - Text-to-speech
 - Fine-tuning API
 

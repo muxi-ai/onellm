@@ -34,6 +34,7 @@ class PerplexityProvider(OpenAICompatibleProvider):
     # Provider configuration
     provider_name = "perplexity"
     default_api_base = "https://api.perplexity.ai"
+    chat_max_tokens_param = "max_tokens"  # The only name in the API reference
 
     # Set capability flags
     json_mode_support = False      # No explicit JSON mode

@@ -85,7 +85,7 @@ def premium_model_example():
     # Example of premium model usage
     try:
         response = client.chat.completions.create(
-            model="openrouter/anthropic/claude-3.5-sonnet",
+            model="openrouter/anthropic/claude-sonnet-4.6",
             messages=[
                 {
                     "role": "user",

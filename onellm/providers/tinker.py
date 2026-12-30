@@ -79,11 +79,6 @@ class TinkerProvider(OpenAICompatibleProvider):
     # Additional capabilities
     function_calling_support = True
 
-    def _should_drop_temperature(self, model: str) -> bool:
-        # Tinker IDs are "<org>/<model>", so "openai/gpt-oss-..." would match the
-        # o-series check even though gpt-oss accepts temperature.
-        return False
-
     def _process_messages_for_vision(self, messages: list[Message], model: str) -> list[Message]:
         return require_inline_images(messages, self.provider_name)
 

@@ -15,22 +15,19 @@ OneLLM supports 25 providers, giving you access to 300+ language models through 
 
 #### OpenAI
 - **Models**:
-  - GPT-5 family: `gpt-5`, `gpt-5-pro`, `gpt-5-mini`, `gpt-5-nano`
-  - GPT-4 family: `gpt-4o`, `gpt-4o-mini`, `gpt-4-turbo`, `gpt-4`, `gpt-4-turbo-preview`
-  - GPT-3.5: `gpt-3.5-turbo`, `gpt-3.5-turbo-16k`
-  - O-series (reasoning): `o1`, `o1-preview`, `o1-mini`, `o3`, `o3-mini`
-  - Embeddings: `text-embedding-3-small`, `text-embedding-3-large`, `text-embedding-ada-002`
-- **Features**: Function calling, JSON mode, vision, DALL-E, embeddings
+  - GPT-6 family: `gpt-6-sol`, `gpt-6-luna`
+  - GPT-5 family: `gpt-5.6-sol`, `gpt-5.6-luna`, `gpt-5.5`, `gpt-5.4`, `gpt-5.4-mini`
+  - Images: `gpt-image-2.6-flare`; speech: `gpt-realtime-2.1-mini`; transcription: `gpt-transcribe`
+  - Embeddings: `text-embedding-3-small`, `text-embedding-3-large`
+- **Features**: Function calling, JSON mode, vision, image generation, embeddings
 - **Pricing**: Pay per token
 - **Best for**: General purpose, production applications
 - **Setup**: [OpenAI Setup Guide]({{ site.baseurl }}/setup.md#openai)
 
 #### Anthropic
 - **Models**:
-  - Claude 4 family: `claude-sonnet-4.5`, `claude-opus-4.1`, `claude-sonnet-4`, `claude-opus-4`
-  - Claude 3.5: `claude-3-5-sonnet-20241022`, `claude-3-5-sonnet-20240620`
-  - Claude 3: `claude-3-opus-20240229`, `claude-3-sonnet-20240229`, `claude-3-haiku-20240307`
-  - Legacy: `claude-2.1`, `claude-2.0`, `claude-instant-1.2`
+  - Claude 5: `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5`
+  - Claude 4: `claude-opus-4-6`, `claude-sonnet-4-6`, `claude-haiku-4-5`
 - **Features**: 200K+ context, vision support
 - **Pricing**: Pay per token
 - **Best for**: Long context, careful reasoning
@@ -38,9 +35,7 @@ OneLLM supports 25 providers, giving you access to 300+ language models through 
 
 #### Google AI Studio
 - **Models**:
-  - Gemini 2.5: `gemini-2.5-pro`, `gemini-2.5-flash`, `gemini-2.5-flash-lite`, `gemini-2.5-flash-image`
-  - Gemini 1.5: `gemini-1.5-pro`, `gemini-1.5-pro-latest`, `gemini-1.5-flash`, `gemini-1.5-flash-latest`
-  - Gemini 1.0: `gemini-pro`, `gemini-pro-vision`
+  - Gemini 3: `gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-3.5-flash-lite`
   - Embeddings: `text-embedding-004`, `embedding-001`
 - **Features**: Multimodal, 1M+ context, JSON mode
 - **Pricing**: Free tier available
@@ -51,8 +46,6 @@ OneLLM supports 25 providers, giving you access to 300+ language models through 
 - **Models**:
   - Latest: `mistral-large-latest`, `mistral-medium-latest`, `mistral-small-latest`
   - Specialized: `codestral` (code), `pixtral` (vision), `devstral` (development), `voxtral` (voice), `ministral` (lightweight)
-  - Mixtral: `mixtral-8x7b`, `mixtral-8x22b`
-  - Legacy: `mistral-tiny`, `open-mistral-7b`
 - **Features**: European hosting, function calling
 - **Pricing**: Pay per token
 - **Best for**: EU compliance, multilingual
@@ -69,10 +62,8 @@ OneLLM supports 25 providers, giving you access to 300+ language models through 
 
 #### Groq
 - **Models**:
-  - Llama 3: `llama3-70b-8192`, `llama3-8b-8192`, `llama-3.1-70b-versatile`, `llama-3.1-8b-instant`
-  - Mixtral: `mixtral-8x7b-32768`
-  - Gemma: `gemma-7b-it`, `gemma2-9b-it`
-  - Llama Guard: `llama-guard-3-8b` (content moderation)
+  - GPT-OSS: `openai/gpt-oss-120b`
+  - Qwen (vision): `qwen/qwen3.8-27b`
 - **Features**: Ultra-fast LPU inference, 10x faster
 - **Pricing**: Pay per token
 - **Best for**: Real-time applications, low latency
@@ -80,11 +71,7 @@ OneLLM supports 25 providers, giving you access to 300+ language models through 
 
 #### Together AI
 - **Models**:
-  - Llama: `meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo`, `meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo`
-  - Mixtral: `mistralai/Mixtral-8x7B-Instruct-v0.1`, `mistralai/Mixtral-8x22B-Instruct-v0.1`
-  - Qwen: `Qwen/Qwen2.5-72B-Instruct-Turbo`, `Qwen/Qwen2.5-7B-Instruct-Turbo`
-  - DeepSeek: `deepseek-ai/deepseek-llm-67b-chat`
-  - CodeLlama: `codellama/CodeLlama-34b-Instruct-hf`
+  - DeepSeek: `deepseek-ai/DeepSeek-V4.1-Flash`
   - 50+ other open-source models
 - **Features**: Open source models, custom fine-tunes
 - **Pricing**: Simple per-token pricing
@@ -93,26 +80,14 @@ OneLLM supports 25 providers, giving you access to 300+ language models through 
 
 #### Fireworks
 - **Models**:
-  - Llama: `accounts/fireworks/models/llama-v3p1-70b-instruct`, `accounts/fireworks/models/llama-v3p1-8b-instruct`
-  - Mixtral: `accounts/fireworks/models/mixtral-8x7b-instruct`, `accounts/fireworks/models/mixtral-8x22b-instruct`
-  - Qwen: `accounts/fireworks/models/qwen2p5-72b-instruct`
-  - Deepseek: `accounts/fireworks/models/deepseek-v3`
-  - StarCoder: `accounts/fireworks/models/starcoder-16b`
+  - DeepSeek: `accounts/fireworks/models/deepseek-v4p1-flash`
 - **Features**: Optimized inference, function calling
 - **Pricing**: Competitive per-token
 - **Best for**: Fast open model serving
 - **Setup**: [Fireworks Setup Guide]({{ site.baseurl }}/setup.md#fireworks)
 
 #### Anyscale
-- **Models**:
-  - Llama: `meta-llama/Meta-Llama-3.1-70B-Instruct`, `meta-llama/Meta-Llama-3.1-8B-Instruct`
-  - Mixtral: `mistralai/Mixtral-8x7B-Instruct-v0.1`
-  - Qwen: `Qwen/Qwen2.5-72B-Instruct`
-  - Gemma: `google/gemma-2-9b-it`
-- **Features**: Ray integration, schema-based JSON
-- **Pricing**: $1/million tokens flat rate
-- **Best for**: Scale-out workloads
-- **Setup**: [Anyscale Setup Guide]({{ site.baseurl }}/setup.md#anyscale)
+- **Status**: Anyscale closed its public Endpoints API in 2024. Use this provider only with your own Anyscale service, through `ONELLM_PROVIDERS__ANYSCALE__API_BASE`.
 
 ### 🌐 Specialized Providers
 
@@ -126,9 +101,7 @@ OneLLM supports 25 providers, giving you access to 300+ language models through 
 
 #### X.AI (Grok)
 - **Models**:
-  - Latest: `grok-2-latest`, `grok-2-1212`, `grok-2-vision-1212`
-  - Grok 2: `grok-2-public`, `grok-2-mini`
-  - Legacy: `grok-1`, `grok-beta`
+  - `grok-4.7`
 - **Features**: 128K context window
 - **Pricing**: Premium
 - **Best for**: Large context, reasoning
@@ -136,9 +109,7 @@ OneLLM supports 25 providers, giving you access to 300+ language models through 
 
 #### Perplexity
 - **Models**:
-  - Sonar (online): `llama-3.1-sonar-small-128k-online`, `llama-3.1-sonar-large-128k-online`, `llama-3.1-sonar-huge-128k-online`
-  - Sonar (chat): `llama-3.1-sonar-small-128k-chat`, `llama-3.1-sonar-large-128k-chat`
-  - Sonar Pro: `sonar-pro` (advanced search)
+  - `sonar`, `sonar-pro`
 - **Features**: Real-time web access, citations
 - **Pricing**: Pay per request
 - **Best for**: Current information, research
@@ -146,9 +117,7 @@ OneLLM supports 25 providers, giving you access to 300+ language models through 
 
 #### DeepSeek
 - **Models**:
-  - Latest: `deepseek-chat`, `deepseek-reasoner`
-  - Specialized: `deepseek-coder` (coding tasks)
-  - Legacy: `deepseek-llm-67b-chat`
+  - `deepseek-flash`
 - **Features**: Chinese/English bilingual
 - **Pricing**: Competitive
 - **Best for**: Chinese language, coding
@@ -156,10 +125,7 @@ OneLLM supports 25 providers, giving you access to 300+ language models through 
 
 #### Moonshot
 - **Models**:
-  - Kimi: `moonshot-v1-8k`, `moonshot-v1-32k`, `moonshot-v1-128k`
-  - Latest: `kimi-k2-0711-preview` (preview)
-  - Vision: `kimi-vl` (multimodal)
-  - Audio: `kimi-audio` (voice input)
+  - `kimi-k3.1-pro`, `kimi-k3`, `kimi-k3.2-flash`
 - **Features**: Long-context (200K+ tokens), Chinese/English bilingual, vision support
 - **Pricing**: Cost-effective (~5x cheaper than Claude/Gemini)
 - **Best for**: Long-context processing, Chinese language, document analysis
@@ -167,9 +133,7 @@ OneLLM supports 25 providers, giving you access to 300+ language models through 
 
 #### GLM (Zhipu AI)
 - **Models**:
-  - GLM-4: `glm-4`, `glm-4-plus`, `glm-4-air`, `glm-4-flash`
-  - GLM-4V: `glm-4v` (vision support)
-  - Legacy: `glm-3-turbo`
+  - `glm-5.4`, `glm-5.3`, `glm-5.3-flash`
 - **Features**: Chinese/English bilingual, streaming, function calling, vision
 - **Pricing**: Competitive
 - **Best for**: Chinese language tasks, cost-effective inference
@@ -177,7 +141,7 @@ OneLLM supports 25 providers, giving you access to 300+ language models through 
 
 #### Cohere
 - **Models**:
-  - Command: `command-r-plus`, `command-r`, `command`, `command-light`
+  - Command: `command-r-plus-08-2024`, `command-r-08-2024`
   - Embeddings: `embed-english-v3.0`, `embed-multilingual-v3.0`, `embed-english-light-v3.0`
 - **Features**: RAG optimization, embeddings
 - **Pricing**: Enterprise/startup plans
@@ -190,7 +154,7 @@ OneLLM supports 25 providers, giving you access to 300+ language models through 
 - **Models**:
   - Access 100+ models using `openrouter/{provider}/{model}` format
   - Free models: `meta-llama/llama-3.2-3b-instruct:free`, `google/gemma-2-9b-it:free`
-  - Premium: `anthropic/claude-3.5-sonnet`, `openai/gpt-4o`, `google/gemini-2.5-pro-exp`
+  - Premium: `anthropic/claude-sonnet-4.6`, `openai/gpt-5.4`, `google/gemini-3.6-flash`
 - **Features**: Unified billing, free models
 - **Pricing**: Small markup on provider prices
 - **Best for**: Model exploration, fallbacks
@@ -199,9 +163,9 @@ OneLLM supports 25 providers, giving you access to 300+ language models through 
 #### Vercel AI Gateway
 - **Models**:
   - Access 100+ models using `vercel/{provider}/{model}` format
-  - OpenAI: `vercel/openai/gpt-4o-mini`, `vercel/openai/gpt-4o`
+  - OpenAI: `vercel/openai/gpt-5.4-mini`, `vercel/openai/gpt-5.4`
   - Anthropic: `vercel/anthropic/claude-sonnet-4`, `vercel/anthropic/claude-opus-4`
-  - Google: `vercel/google/gemini-2.5-pro`, `vercel/google/gemini-2.5-flash`
+  - Google: `vercel/google/gemini-3.6-flash`
   - Meta: `vercel/meta/llama-3.1-70b-instruct`
   - Many more providers and models
 - **Features**: Unified billing, streaming, function calling, vision
@@ -213,10 +177,7 @@ OneLLM supports 25 providers, giving you access to 300+ language models through 
 
 #### Azure OpenAI
 - **Models**:
-  - GPT-4: `gpt-4`, `gpt-4-turbo`, `gpt-4o`, `gpt-4o-mini`
-  - GPT-3.5: `gpt-35-turbo`, `gpt-35-turbo-16k`
-  - Embeddings: `text-embedding-3-small`, `text-embedding-3-large`, `text-embedding-ada-002`
-  - DALL-E: `dall-e-3`, `dall-e-2`
+  - The OpenAI models you deployed, under the names in your `azure.json`
 - **Features**: Enterprise SLA, VNet integration
 - **Pricing**: Same as OpenAI
 - **Best for**: Enterprise, compliance
@@ -224,11 +185,9 @@ OneLLM supports 25 providers, giving you access to 300+ language models through 
 
 #### AWS Bedrock
 - **Models**:
-  - Anthropic: `anthropic.claude-3-5-sonnet-20241022-v2:0`, `anthropic.claude-3-opus-20240229-v1:0`
-  - Meta: `meta.llama3-1-70b-instruct-v1:0`, `meta.llama3-1-8b-instruct-v1:0`
-  - Amazon: `amazon.titan-text-premier-v1:0`, `amazon.titan-embed-text-v2:0`
-  - Cohere: `cohere.command-r-plus-v1:0`, `cohere.embed-english-v3`
-  - Mistral: `mistral.mistral-large-2407-v1:0`
+  - Anthropic: `global.anthropic.claude-sonnet-4-6`, `global.anthropic.claude-haiku-4-5-20251001-v1:0`
+  - Amazon: `amazon.nova-pro-v1:0`, `amazon.titan-embed-text-v2:0`
+  - Any other model or inference profile ID that your account can use
 - **Features**: AWS integration, multiple providers
 - **Pricing**: Pay per use
 - **Best for**: AWS ecosystem
@@ -236,9 +195,7 @@ OneLLM supports 25 providers, giving you access to 300+ language models through 
 
 #### Google Vertex AI
 - **Models**:
-  - Gemini: `gemini-2.5-pro`, `gemini-2.5-flash`, `gemini-1.5-pro`, `gemini-1.5-flash`
-  - Legacy: `gemini-pro`, `gemini-pro-vision`
-  - Embeddings: `text-embedding-004`, `textembedding-gecko@003`
+  - Gemini: `gemini-3.6-flash`, `gemini-3.5-flash` (3.6 needs the location `global`, `us` or `eu`)
 - **Features**: MLOps platform, enterprise
 - **Pricing**: Enterprise pricing
 - **Best for**: GCP ecosystem
@@ -292,22 +249,20 @@ OneLLM supports 25 providers, giving you access to 300+ language models through 
 5. **Local** - Depends on hardware
 
 ### By Context Length
-1. **Google Gemini 1.5** - 1M+ tokens
+1. **Google Gemini** - 1M+ tokens
 2. **Moonshot Kimi** - 200K tokens
 3. **Anthropic Claude** - 200K tokens
 4. **X.AI Grok** - 128K tokens
 5. **Perplexity** - 128K tokens
-6. **OpenAI GPT-4** - 128K tokens
 
 ### By Price (Lowest to Highest)
 1. **Local** (Ollama/llama.cpp) - Free
-2. **Anyscale** - $1/M tokens flat
-3. **Together/Fireworks** - Competitive
-4. **OpenRouter** - Various options
-5. **OpenAI/Anthropic** - Premium
+2. **Together/Fireworks** - Competitive
+3. **OpenRouter** - Various options
+4. **OpenAI/Anthropic** - Premium
 
 ### By Features
-- **Function Calling**: OpenAI, Mistral, Groq, Anyscale, Moonshot
+- **Function Calling**: OpenAI, Anthropic, Google, Mistral, Groq, Moonshot
 - **Vision**: OpenAI, Anthropic, Google, Vertex AI, Moonshot
 - **Web Search**: Perplexity
 - **JSON Mode**: OpenAI, Google, Mistral, Groq, Moonshot
@@ -327,22 +282,22 @@ Models are specified using a provider prefix to clearly identify the source:
   <tr>
     <td>OpenAI</td>
     <td><code>openai/{model}</code></td>
-    <td><code>openai/gpt-4</code></td>
+    <td><code>openai/gpt-5.4</code></td>
   </tr>
   <tr>
     <td>Google</td>
     <td><code>google/{model}</code></td>
-    <td><code>google/gemini-pro</code></td>
+    <td><code>google/gemini-3.6-flash</code></td>
   </tr>
   <tr>
     <td>Anthropic</td>
     <td><code>anthropic/{model}</code></td>
-    <td><code>anthropic/claude-3-opus</code></td>
+    <td><code>anthropic/claude-sonnet-4-6</code></td>
   </tr>
   <tr>
     <td>Groq</td>
     <td><code>groq/{model}</code></td>
-    <td><code>groq/llama3-70b</code></td>
+    <td><code>groq/openai/gpt-oss-120b</code></td>
   </tr>
   <tr>
     <td>Mistral</td>
@@ -362,22 +317,22 @@ Models are specified using a provider prefix to clearly identify the source:
   <tr>
     <td>XAI (Grok)</td>
     <td><code>xai/{model}</code></td>
-    <td><code>xai/grok-beta</code></td>
+    <td><code>xai/grok-4.7</code></td>
   </tr>
   <tr>
     <td>Cohere</td>
     <td><code>cohere/{model}</code></td>
-    <td><code>cohere/command-r-plus</code></td>
+    <td><code>cohere/command-r-plus-08-2024</code></td>
   </tr>
   <tr>
     <td>AWS Bedrock</td>
     <td><code>bedrock/{model}</code></td>
-    <td><code>bedrock/claude-3-5-sonnet</code></td>
+    <td><code>bedrock/global.anthropic.claude-sonnet-4-6</code></td>
   </tr>
   <tr>
     <td>Moonshot</td>
     <td><code>moonshot/{model}</code></td>
-    <td><code>moonshot/moonshot-v1-8k</code></td>
+    <td><code>moonshot/kimi-k3</code></td>
   </tr>
 </table>
 
@@ -385,15 +340,15 @@ Models are specified using a provider prefix to clearly identify the source:
 
 ```python
 # Standard models
-"openai/gpt-4o-mini"
-"anthropic/claude-3-5-sonnet-20241022"
-"google/gemini-1.5-flash"
-"groq/llama3-70b-8192"
-"moonshot/moonshot-v1-8k"
+"openai/gpt-5.4-mini"
+"anthropic/claude-sonnet-4-6"
+"google/gemini-3.6-flash"
+"groq/openai/gpt-oss-120b"
+"moonshot/kimi-k3"
 
 # Models with organization prefixes
-"together/meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo"
-"fireworks/accounts/fireworks/models/llama-v3p1-70b-instruct"
+"together/deepseek-ai/DeepSeek-V4.1-Flash"
+"fireworks/accounts/fireworks/models/deepseek-v4p1-flash"
 "cerebras/gpt-oss-120b"
 "tinker/thinkingmachines/Inkling-2-Mini:peft:65536:free"
 "tinker/tinker://<run-id>/sampler_weights/000080"
@@ -413,7 +368,7 @@ client = OpenAI()
 
 # Use any provider by changing model name
 response = client.chat.completions.create(
-    model="anthropic/claude-3-5-sonnet-20241022",  # Just change this
+    model="anthropic/claude-sonnet-4-6",  # Just change this
     messages=[{"role": "user", "content": "Hello!"}]
 )
 ```
@@ -432,7 +387,6 @@ response = client.chat.completions.create(
 
 ### For Cost
 - **Local**: Free (your hardware)
-- **Anyscale**: Predictable pricing
 - **OpenRouter**: Access to free models
 
 ### For Privacy

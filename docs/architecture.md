@@ -162,7 +162,7 @@ register_provider("openai", OpenAIProvider)
 register_provider("anthropic", AnthropicProvider)
 
 # Router selects provider based on model name
-provider = get_provider("anthropic/claude-3")
+provider = get_provider("anthropic/claude-sonnet-4-6")
 ```
 
 ### 3. Model Naming Convention
@@ -170,9 +170,9 @@ provider = get_provider("anthropic/claude-3")
 Models use the format: `provider/model-name`
 
 Examples:
-- `openai/gpt-4o-mini`
-- `anthropic/claude-3-5-sonnet-20241022`
-- `google/gemini-1.5-flash`
+- `openai/gpt-5.4-mini`
+- `anthropic/claude-sonnet-4-6`
+- `google/gemini-3.6-flash`
 
 ### 4. API Compatibility Layer
 
@@ -206,7 +206,7 @@ openai_response = {
         "message": {"role": "assistant", "content": "Hello!"},
         "finish_reason": "stop"
     }],
-    "model": "anthropic/claude-3"
+    "model": "anthropic/claude-sonnet-4-6"
 }
 ```
 

@@ -193,12 +193,13 @@ class TestAzureProvider:
         ]
 
         # Should not raise for vision model
-        processed = azure_provider._process_messages_for_vision(messages, "gpt-4o")
-        assert len(processed) == 1
+        for model in ("gpt-4o", "gpt-6-luna", "my-deployment"):
+            processed = azure_provider._process_messages_for_vision(messages, model)
+            assert len(processed) == 1
 
         # Should raise for non-vision model
         with pytest.raises(InvalidRequestError) as exc_info:
-            azure_provider._process_messages_for_vision(messages, "gpt-3.5-turbo")
+            azure_provider._process_messages_for_vision(messages, "gpt-35-turbo")
         assert "does not support vision inputs" in str(exc_info.value)
 
     @pytest.mark.asyncio
