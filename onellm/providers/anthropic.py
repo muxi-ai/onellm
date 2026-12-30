@@ -27,6 +27,7 @@ extended thinking, prompt caching, and comprehensive tool use capabilities.
 """
 
 import json
+import re
 import time
 from collections.abc import AsyncGenerator
 from typing import Any
@@ -59,7 +60,38 @@ from ..models import (
 )
 from ..types import Message
 from ..utils.retry import RetryConfig, retry_async
-from .base import Provider, register_provider
+from .base import Provider, parse_tool_arguments, register_provider
+
+# Required by the API. Newer Claude models think by default, and thinking counts
+# towards the limit, so a low value can leave no room for the answer.
+DEFAULT_MAX_TOKENS = 16000
+
+_MODEL_VERSION_RE = re.compile(
+    r"claude-(?:opus|sonnet|haiku|fable|mythos)-(\d+)(?:-(\d{1,2}))?(?!\d)"
+)
+
+_FINISH_REASONS = {
+    "end_turn": "stop",
+    "stop_sequence": "stop",
+    "max_tokens": "length",
+    "model_context_window_exceeded": "length",
+    "tool_use": "tool_calls",
+    "refusal": "content_filter",
+}
+
+
+def _model_version(model: str) -> tuple[int, int] | None:
+    match = _MODEL_VERSION_RE.search(model)
+    return (int(match[1]), int(match[2] or 0)) if match else None
+
+
+def _convert_tool_choice(tool_choice: Any) -> dict[str, Any] | None:
+    if isinstance(tool_choice, dict):
+        if tool_choice.get("type") == "function":
+            return {"type": "tool", "name": (tool_choice.get("function") or {}).get("name")}
+        return tool_choice
+    types = {"auto": "auto", "none": "none", "required": "any"}
+    return {"type": types[tool_choice]} if tool_choice in types else None
 
 
 class AnthropicProvider(Provider):
@@ -355,69 +387,83 @@ class AnthropicProvider(Provider):
         Returns:
             Anthropic-style messages
         """
-        anthropic_messages = []
+        anthropic_messages: list[dict[str, Any]] = []
 
         for message in messages:
-            role = message.get("role", "user")
-            content = message.get("content", "")
+            data: dict[str, Any] = dict(message)
+            role = data.get("role", "user")
+            content = data.get("content", "")
 
-            # Convert role mapping
-            if role == "system":
+            if role in ("system", "developer"):
                 # Anthropic system messages go in a separate 'system' parameter
                 continue
-            elif role == "assistant":
-                anthropic_role = "assistant"
-            else:
-                anthropic_role = "user"
 
-            # Handle different content types
-            if isinstance(content, str):
-                # Simple text content
-                anthropic_content = content
-            elif isinstance(content, list):
-                # Complex content with images, text, etc.
-                anthropic_content = []
-                for item in content:
-                    if item.get("type") == "text":
-                        anthropic_content.append({"type": "text", "text": item.get("text", "")})
-                    elif item.get("type") == "image_url":
-                        # Convert OpenAI image_url format to Anthropic image format
-                        image_url = item.get("image_url", {})
-                        url = image_url.get("url", "")
+            if role == "tool":
+                result = {
+                    "type": "tool_result",
+                    "tool_use_id": data.get("tool_call_id"),
+                    "content": self._convert_content(content),
+                }
+                # Results of parallel calls belong together in one message.
+                previous = anthropic_messages[-1] if anthropic_messages else {}
+                blocks = previous.get("content")
+                if isinstance(blocks, list) and blocks and blocks[-1]["type"] == "tool_result":
+                    blocks.append(result)
+                else:
+                    anthropic_messages.append({"role": "user", "content": [result]})
+                continue
 
-                        # Handle base64 encoded images
-                        if url.startswith("data:"):
-                            # Extract media type and base64 data
-                            header, data = url.split(",", 1)
-                            media_type = header.split(":")[1].split(";")[0]
+            anthropic_content = self._convert_content(content)
+            tool_calls = data.get("tool_calls") if role == "assistant" else None
+            if tool_calls:
+                if isinstance(anthropic_content, str):
+                    # Empty text blocks are rejected
+                    text = {"type": "text", "text": anthropic_content}
+                    anthropic_content = [text] if anthropic_content.strip() else []
+                for call in tool_calls:
+                    function = call.get("function") or {}
+                    anthropic_content.append(
+                        {
+                            "type": "tool_use",
+                            "id": call.get("id"),
+                            "name": function.get("name"),
+                            "input": parse_tool_arguments(function.get("arguments")),
+                        }
+                    )
 
-                            anthropic_content.append(
-                                {
-                                    "type": "image",
-                                    "source": {
-                                        "type": "base64",
-                                        "media_type": media_type,
-                                        "data": data,
-                                    },
-                                }
-                            )
-                        else:
-                            # For non-base64 URLs, we'd need to fetch and convert
-                            # For now, just add as text description
-                            anthropic_content.append(
-                                {"type": "text", "text": f"[Image URL: {url}]"}
-                            )
-            else:
-                # Fallback to string representation
-                anthropic_content = str(content)
-
-            anthropic_messages.append({"role": anthropic_role, "content": anthropic_content})
+            anthropic_messages.append(
+                {
+                    "role": "assistant" if role == "assistant" else "user",
+                    "content": anthropic_content,
+                }
+            )
 
         return anthropic_messages
 
+    @staticmethod
+    def _convert_content(content: Any) -> str | list[dict[str, Any]]:
+        """Convert the content of an OpenAI-style message to Anthropic's format."""
+        if not isinstance(content, list):
+            return "" if content is None else str(content)
+
+        blocks: list[dict[str, Any]] = []
+        for item in content:
+            if item.get("type") == "text":
+                blocks.append({"type": "text", "text": item.get("text", "")})
+            elif item.get("type") == "image_url":
+                image_url = item.get("image_url", {})
+                url = image_url.get("url", "") if isinstance(image_url, dict) else image_url
+                source = {"type": "url", "url": url}
+                if url.startswith("data:"):
+                    header, data = url.split(",", 1)
+                    media_type = header.split(":")[1].split(";")[0]
+                    source = {"type": "base64", "media_type": media_type, "data": data}
+                blocks.append({"type": "image", "source": source})
+        return blocks
+
     def _extract_system_message(self, messages: list[Message]) -> str | None:
         """
-        Extract system message from OpenAI-style messages.
+        Extract the system messages from OpenAI-style messages, joined into one.
 
         Args:
             messages: OpenAI-style messages
@@ -425,19 +471,19 @@ class AnthropicProvider(Provider):
         Returns:
             System message content or None
         """
+        texts: list[str] = []
         for message in messages:
-            if message.get("role") == "system":
-                content = message.get("content", "")
-                if isinstance(content, str):
-                    return content
-                elif isinstance(content, list):
-                    # Extract text from complex content
-                    text_parts = []
-                    for item in content:
-                        if item.get("type") == "text":
-                            text_parts.append(item.get("text", ""))
-                    return " ".join(text_parts)
-        return None
+            if message.get("role") not in ("system", "developer"):
+                continue
+            content = message.get("content", "")
+            if isinstance(content, str):
+                texts.append(content)
+            elif isinstance(content, list):
+                # Extract text from complex content
+                texts.append(
+                    " ".join(item.get("text", "") for item in content if item.get("type") == "text")
+                )
+        return "\n\n".join(text for text in texts if text) or None
 
     def _convert_anthropic_to_openai_response(
         self, anthropic_response: dict[str, Any], model: str
@@ -455,16 +501,32 @@ class AnthropicProvider(Provider):
         # Extract content from Anthropic response
         content = anthropic_response.get("content", [])
         message_content = ""
+        tool_calls = []
 
-        # Combine all text content
+        # Combine all text content and collect tool calls
         for item in content:
             if item.get("type") == "text":
                 message_content += item.get("text", "")
+            elif item.get("type") == "tool_use":
+                tool_calls.append(
+                    {
+                        "id": item.get("id"),
+                        "type": "function",
+                        "function": {
+                            "name": item.get("name"),
+                            "arguments": json.dumps(item.get("input") or {}),
+                        },
+                    }
+                )
 
         # Create choice in OpenAI format
+        message: dict[str, Any] = {"role": "assistant", "content": message_content}
+        if tool_calls:
+            message["tool_calls"] = tool_calls
+        stop_reason = anthropic_response.get("stop_reason") or "end_turn"
         choice = Choice(
-            message={"role": "assistant", "content": message_content},
-            finish_reason=anthropic_response.get("stop_reason", "stop"),
+            message=message,  # type: ignore[arg-type]
+            finish_reason=_FINISH_REASONS.get(stop_reason, stop_reason),
             index=0,
         )
 
@@ -539,6 +601,17 @@ class AnthropicProvider(Provider):
 
         return normalized
 
+    @staticmethod
+    def _sampling_params(model: str, params: dict[str, Any]) -> dict[str, Any]:
+        """Return the sampling options that the model accepts."""
+        version = _model_version(model)
+        if (version and version >= (4, 7)) or "claude-mythos" in model:
+            return {}  # Rejected, except for the default values
+        names = ["temperature", "top_p"]
+        if version and version >= (4, 0) and params.get("temperature") is not None:
+            names.remove("top_p")  # Claude 4 models reject the two together
+        return {name: params[name] for name in names if params.get(name) is not None}
+
     async def create_chat_completion(
         self, messages: list[Message], model: str, stream: bool = False, **kwargs
     ) -> ChatCompletionResponse | AsyncGenerator[ChatCompletionChunk, None]:
@@ -559,10 +632,10 @@ class AnthropicProvider(Provider):
         system_message = self._extract_system_message(messages)
 
         # Set up the request data in Anthropic's native format
-        data = {
+        data: dict[str, Any] = {
             "model": model,
             "messages": anthropic_messages,
-            "max_tokens": kwargs.get("max_tokens", 1000),  # Required parameter
+            "max_tokens": kwargs.get("max_tokens") or DEFAULT_MAX_TOKENS,  # Required parameter
             "stream": stream,
         }
 
@@ -570,15 +643,31 @@ class AnthropicProvider(Provider):
         if system_message:
             data["system"] = system_message
 
-        # Add other supported parameters
-        if "temperature" in kwargs:
-            data["temperature"] = kwargs["temperature"]
-        if "top_p" in kwargs:
-            data["top_p"] = kwargs["top_p"]
-        if "stop" in kwargs:
+        data.update(self._sampling_params(model, kwargs))
+
+        if kwargs.get("stop"):
             data["stop_sequences"] = (
                 kwargs["stop"] if isinstance(kwargs["stop"], list) else [kwargs["stop"]]
             )
+
+        functions = [t["function"] for t in kwargs.get("tools") or [] if t.get("function")]
+        if functions:
+            data["tools"] = [
+                {
+                    "name": function.get("name"),
+                    "description": function.get("description") or "",
+                    "input_schema": function.get("parameters")
+                    or {"type": "object", "properties": {}},
+                }
+                for function in functions
+            ]
+            tool_choice = _convert_tool_choice(kwargs.get("tool_choice"))
+            if kwargs.get("parallel_tool_calls") is False:
+                tool_choice = tool_choice or {"type": "auto"}
+                if tool_choice["type"] != "none":
+                    tool_choice = {**tool_choice, "disable_parallel_tool_use": True}
+            if tool_choice:
+                data["tool_choice"] = tool_choice
 
         # Handle unique Anthropic features
         if "thinking" in kwargs:
@@ -589,63 +678,73 @@ class AnthropicProvider(Provider):
             # Handle streaming response
             async def chunk_generator() -> AsyncGenerator[ChatCompletionChunk, None]:
                 """Generator function to process streaming chunks"""
+                message_id = ""
+                created = int(time.time())
+                finish_reason = "stop"
+                tool_calls = 0
+
+                def make_chunk(
+                    content: str | None = None,
+                    tool_call: dict[str, Any] | None = None,
+                    finish_reason: str | None = None,
+                ) -> ChatCompletionChunk:
+                    delta = ChoiceDelta(
+                        content=content,
+                        tool_calls=[tool_call] if tool_call else None,
+                        finish_reason=finish_reason,
+                    )
+                    return ChatCompletionChunk(
+                        id=message_id,
+                        object="chat.completion.chunk",
+                        created=created,
+                        model=model,
+                        choices=[StreamingChoice(delta=delta, finish_reason=finish_reason)],
+                        system_fingerprint=None,
+                    )
+
                 async for chunk in await self._make_request(
                     method="POST", path="messages", data=data, stream=True
                 ):
-                    if chunk:
-                        # Convert Anthropic streaming format to OpenAI format
-                        if chunk.get("type") == "content_block_delta":
-                            delta_data = chunk.get("delta", {})
-                            if delta_data.get("type") == "text_delta":
-                                # Create a ChoiceDelta object
-                                delta = ChoiceDelta(
-                                    content=delta_data.get("text", ""),
-                                    role=None,
-                                    function_call=None,
-                                    tool_calls=None,
-                                    finish_reason=None,
-                                )
-                                # Create a StreamingChoice object
-                                choice = StreamingChoice(
-                                    delta=delta,
-                                    finish_reason=None,
-                                    index=0,
-                                )
-
-                                # Create the chunk response object
-                                chunk_resp = ChatCompletionChunk(
-                                    id=chunk.get("id", ""),
-                                    object="chat.completion.chunk",
-                                    created=int(time.time()),
-                                    model=model,
-                                    choices=[choice],
-                                    system_fingerprint=None,
-                                )
-                                yield chunk_resp
-                        elif chunk.get("type") == "message_stop":
-                            # Send final chunk with finish_reason
-                            delta = ChoiceDelta(
-                                content=None,
-                                role=None,
-                                function_call=None,
-                                tool_calls=None,
-                                finish_reason="stop",
+                    chunk_type = chunk.get("type")
+                    if chunk_type == "message_start":
+                        message_id = chunk.get("message", {}).get("id", "")
+                    elif chunk_type == "content_block_start":
+                        block = chunk.get("content_block", {})
+                        if block.get("type") == "tool_use":
+                            yield make_chunk(
+                                tool_call={
+                                    "index": tool_calls,
+                                    "id": block.get("id"),
+                                    "type": "function",
+                                    "function": {"name": block.get("name"), "arguments": ""},
+                                }
                             )
-                            choice = StreamingChoice(
-                                delta=delta,
-                                finish_reason="stop",
-                                index=0,
+                            tool_calls += 1
+                    elif chunk_type == "content_block_delta":
+                        delta = chunk.get("delta", {})
+                        if delta.get("type") == "text_delta":
+                            yield make_chunk(content=delta.get("text", ""))
+                        elif delta.get("type") == "input_json_delta" and tool_calls:
+                            # Blocks arrive one after another, so this is the last call
+                            yield make_chunk(
+                                tool_call={
+                                    "index": tool_calls - 1,
+                                    "function": {"arguments": delta.get("partial_json", "")},
+                                }
                             )
-
-                            chunk_resp = ChatCompletionChunk(
-                                id=chunk.get("id", ""),
-                                object="chat.completion.chunk",
-                                created=int(time.time()),
-                                model=model,
-                                choices=[choice],
-                                system_fingerprint=None,
-                            )
-                            yield chunk_resp
+                    elif chunk_type == "message_delta":
+                        stop_reason = chunk.get("delta", {}).get("stop_reason")
+                        if stop_reason:
+                            finish_reason = _FINISH_REASONS.get(stop_reason, stop_reason)
+                    elif chunk_type == "error":
+                        error = chunk.get("error") or {}
+                        raise APIError(
+                            f"Anthropic API error: {error.get('message', 'The stream failed')}",
+                            provider="anthropic",
+                            error_data=error,
+                        )
+                    elif chunk_type == "message_stop":
+                        yield make_chunk(finish_reason=finish_reason)
 
             return chunk_generator()
         else:
