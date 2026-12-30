@@ -1,6 +1,10 @@
 # CHANGELOG
 
-## Unreleased
+## 0.20261230.0 - Current models for every provider; Realtime speech; gpt-transcribe
+
+**Status**: Development Status :: 5 - Production/Stable
+
+This release replaces the OpenAI models that shut down between January 6 and February 26, 2027. Defaults and some outputs change, so read the "Changed" and "Different" notes below before you update.
 
 ### Fixed: tools with GPT-5.6, GPT-6 and newer models
 
