@@ -37,7 +37,7 @@ from onellm.errors import AuthenticationError
 
 try:
     response = client.chat.completions.create(
-        model="openai/gpt-4",
+        model="openai/gpt-5.4",
         messages=[{"role": "user", "content": "Hello"}]
     )
 except AuthenticationError as e:
@@ -83,7 +83,7 @@ from onellm.errors import InvalidRequestError
 
 try:
     response = client.chat.completions.create(
-        model="openai/gpt-4",
+        model="openai/gpt-5.4",
         messages=[],  # Empty messages
         temperature=2.5  # Invalid temperature
     )
@@ -129,7 +129,7 @@ client = OpenAI()
 
 try:
     response = client.chat.completions.create(
-        model="openai/gpt-4",
+        model="openai/gpt-5.4",
         messages=[{"role": "user", "content": "Hello"}]
     )
 except APIError as e:
@@ -191,9 +191,9 @@ def manual_retry(max_attempts=3):
 
 ```python
 providers = [
-    "openai/gpt-4",
-    "anthropic/claude-3-5-sonnet-20241022",
-    "google/gemini-1.5-pro"
+    "openai/gpt-5.4",
+    "anthropic/claude-sonnet-4-6",
+    "google/gemini-3.6-flash"
 ]
 
 for model in providers:
@@ -317,7 +317,7 @@ Different providers may have unique errors:
 ```python
 try:
     response = client.chat.completions.create(
-        model="openai/gpt-4-vision",
+        model="openai/gpt-5.4",
         messages=[...]
     )
 except InvalidRequestError as e:
@@ -329,7 +329,7 @@ except InvalidRequestError as e:
 ```python
 try:
     response = client.chat.completions.create(
-        model="anthropic/claude-3",
+        model="anthropic/claude-sonnet-4-6",
         messages=[...],
         max_tokens=100000  # Too high
     )
@@ -349,7 +349,7 @@ if not os.environ.get("OPENAI_API_KEY"):
 ### 2. Implement Graceful Degradation
 ```python
 def get_response_with_fallback(message):
-    models = ["openai/gpt-4", "openai/gpt-3.5-turbo"]
+    models = ["openai/gpt-5.4", "openai/gpt-5.4-mini"]
 
     for model in models:
         try:
@@ -384,7 +384,7 @@ except APIError as e:
 ```python
 try:
     response = client.chat.completions.create(
-        model="openai/gpt-4",
+        model="openai/gpt-5.4",
         messages=[...],
         timeout=30  # 30 second timeout
     )

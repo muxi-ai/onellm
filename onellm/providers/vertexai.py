@@ -65,6 +65,15 @@ from . import _gemini
 from .base import Provider, register_provider
 
 
+def _api_host(location: str) -> str:
+    """Return the API host of a region, a multi-region or the global endpoint."""
+    if location == "global":
+        return "aiplatform.googleapis.com"
+    if location in ("us", "eu"):
+        return f"aiplatform.{location}.rep.googleapis.com"
+    return f"{location}-aiplatform.googleapis.com"
+
+
 class VertexAIProvider(Provider):
     """Vertex AI provider implementation."""
 
@@ -93,7 +102,8 @@ class VertexAIProvider(Provider):
         Args:
             service_account_json: Path to service account JSON file
             project_id: Google Cloud project ID
-            location: Google Cloud region (default: us-central1)
+            location: Google Cloud region (default: us-central1), a multi-region
+                ("us" or "eu"), or "global"
             **kwargs: Additional configuration options
         """
         if not VERTEX_AI_AVAILABLE:
@@ -165,7 +175,7 @@ class VertexAIProvider(Provider):
         )
 
         # API endpoint
-        self.api_base = f"https://{self.location}-aiplatform.googleapis.com/v1"
+        self.api_base = f"https://{_api_host(self.location)}/v1"
 
         # Create retry configuration
         self.retry_config = RetryConfig(

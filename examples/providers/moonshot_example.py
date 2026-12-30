@@ -19,7 +19,7 @@ def basic_chat_completion():
     print("=== Basic Chat Completion ===")
 
     response = client.chat.completions.create(
-        model="moonshot/moonshot-v1-8k",
+        model="moonshot/kimi-k3",
         messages=[
             {"role": "system", "content": "You are Kimi, a helpful multilingual assistant."},
             {
@@ -39,7 +39,7 @@ def streaming_example():
     print("\n=== Streaming Example ===")
 
     stream = client.chat.completions.create(
-        model="moonshot/moonshot-v1-8k",
+        model="moonshot/kimi-k3",
         messages=[
             {
                 "role": "user",
@@ -89,7 +89,7 @@ def long_context_example():
     )  # Repeat to make it longer
 
     response = client.chat.completions.create(
-        model="moonshot/moonshot-v1-32k",  # Using 32k context model
+        model="moonshot/kimi-k3",  # Using 32k context model
         messages=[
             {
                 "role": "user",
@@ -117,7 +117,7 @@ def multilingual_example():
 
     for lang, question in languages:
         response = client.chat.completions.create(
-            model="moonshot/moonshot-v1-8k",
+            model="moonshot/kimi-k3",
             messages=[{"role": "user", "content": f"{question} (Please answer in {lang})"}],
             max_tokens=100,
             temperature=0.5,
@@ -132,7 +132,7 @@ def code_generation_example():
     print("\n=== Code Generation Example ===")
 
     response = client.chat.completions.create(
-        model="moonshot/moonshot-v1-8k",
+        model="moonshot/kimi-k3",
         messages=[
             {
                 "role": "user",
@@ -171,7 +171,7 @@ def chinese_specific_example():
 
     for task_info in tasks:
         response = client.chat.completions.create(
-            model="moonshot/moonshot-v1-8k",
+            model="moonshot/kimi-k3",
             messages=[{"role": "user", "content": task_info["prompt"]}],
             max_tokens=200,
         )
@@ -186,7 +186,7 @@ def mathematical_reasoning_example():
     print("\n=== Mathematical Reasoning ===")
 
     response = client.chat.completions.create(
-        model="moonshot/moonshot-v1-8k",
+        model="moonshot/kimi-k3",
         messages=[
             {
                 "role": "user",
@@ -209,7 +209,7 @@ def json_output_example():
     print("\n=== JSON Output Example ===")
 
     response = client.chat.completions.create(
-        model="moonshot/moonshot-v1-8k",
+        model="moonshot/kimi-k3",
         messages=[
             {"role": "system", "content": "You are a helpful assistant that outputs valid JSON."},
             {
@@ -228,10 +228,9 @@ def different_moonshot_models():
     print("\n=== Different Moonshot Models ===")
 
     models = [
-        ("moonshot/moonshot-v1-8k", "Moonshot 8K (8,000 tokens context)"),
-        ("moonshot/moonshot-v1-32k", "Moonshot 32K (32,000 tokens context)"),
-        ("moonshot/moonshot-v1-128k", "Moonshot 128K (128,000 tokens context)"),
-        ("moonshot/kimi-k2-0711-preview", "Kimi K2 (latest preview model)"),
+        ("moonshot/kimi-k3", "Kimi K3"),
+        ("moonshot/kimi-k3.1-pro", "Kimi K3.1 Pro (most capable)"),
+        ("moonshot/kimi-k3.2-flash", "Kimi K3.2 Flash (fast)"),
     ]
 
     prompt = "What is the difference between machine learning and deep learning?"
@@ -261,7 +260,7 @@ def conversation_example():
     ]
 
     response = client.chat.completions.create(
-        model="moonshot/moonshot-v1-8k", messages=messages, max_tokens=300
+        model="moonshot/kimi-k3", messages=messages, max_tokens=300
     )
 
     print("Conversation about Chinese philosophy:")
@@ -309,7 +308,7 @@ def document_analysis_example():
     """
 
     response = client.chat.completions.create(
-        model="moonshot/moonshot-v1-32k",
+        model="moonshot/kimi-k3",
         messages=[
             {
                 "role": "user",

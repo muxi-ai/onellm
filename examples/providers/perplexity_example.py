@@ -18,7 +18,7 @@ def basic_chat_completion():
     print("=== Basic Chat Completion ===")
 
     response = client.chat.completions.create(
-        model="perplexity/llama-3.1-sonar-small-128k-online",
+        model="perplexity/sonar",
         messages=[
             {"role": "system", "content": "You are a helpful assistant with access to current information."},
             {"role": "user", "content": "What are the latest developments in AI as of 2024?"}
@@ -35,7 +35,7 @@ def online_search_example():
 
     # Ask about current events
     response = client.chat.completions.create(
-        model="perplexity/llama-3.1-sonar-large-128k-online",
+        model="perplexity/sonar-pro",
         messages=[
             {"role": "user", "content": "What is happening in the tech industry this week?"}
         ],
@@ -49,7 +49,7 @@ def streaming_example():
     print("\n=== Streaming Example ===")
 
     stream = client.chat.completions.create(
-        model="perplexity/llama-3.1-sonar-small-128k-online",
+        model="perplexity/sonar",
         messages=[
             {"role": "user", "content": "What are the current stock prices of major tech companies?"}
         ],
@@ -68,10 +68,8 @@ def different_perplexity_models():
     print("\n=== Different Perplexity Models ===")
 
     models = [
-        ("perplexity/llama-3.1-sonar-small-128k-online", "Sonar Small (fast, online)"),
-        ("perplexity/llama-3.1-sonar-large-128k-online", "Sonar Large (accurate, online)"),
-        ("perplexity/llama-3.1-sonar-small-128k-chat", "Sonar Small Chat (offline)"),
-        ("perplexity/llama-3.1-sonar-large-128k-chat", "Sonar Large Chat (offline)")
+        ("perplexity/sonar", "Sonar (fast)"),
+        ("perplexity/sonar-pro", "Sonar Pro (accurate)"),
     ]
 
     prompt = "What is Perplexity AI?"
@@ -101,7 +99,7 @@ def fact_checking_example():
 
     for claim in claims:
         response = client.chat.completions.create(
-            model="perplexity/llama-3.1-sonar-large-128k-online",
+            model="perplexity/sonar-pro",
             messages=[
                 {"role": "user", "content": f"Is this claim true or false? Explain with sources: '{claim}'"}
             ],
@@ -116,7 +114,7 @@ def research_assistant_example():
     print("\n=== Research Assistant Example ===")
 
     response = client.chat.completions.create(
-        model="perplexity/llama-3.1-sonar-large-128k-online",
+        model="perplexity/sonar-pro",
         messages=[
             {
                 "role": "system",
@@ -143,7 +141,7 @@ def comparison_example():
     print("Online model (with web access):")
     try:
         response_online = client.chat.completions.create(
-            model="perplexity/llama-3.1-sonar-small-128k-online",
+            model="perplexity/sonar",
             messages=[{"role": "user", "content": question}],
             max_tokens=150
         )
@@ -155,7 +153,7 @@ def comparison_example():
     print("\nOffline model (no web access):")
     try:
         response_offline = client.chat.completions.create(
-            model="perplexity/llama-3.1-sonar-small-128k-chat",
+            model="perplexity/sonar",
             messages=[{"role": "user", "content": question}],
             max_tokens=150
         )
@@ -168,7 +166,7 @@ def code_search_example():
     print("\n=== Code Search Example ===")
 
     response = client.chat.completions.create(
-        model="perplexity/llama-3.1-sonar-large-128k-online",
+        model="perplexity/sonar-pro",
         messages=[
             {
                 "role": "user",
@@ -192,7 +190,7 @@ def multi_turn_research():
     ]
 
     response = client.chat.completions.create(
-        model="perplexity/llama-3.1-sonar-large-128k-online",
+        model="perplexity/sonar-pro",
         messages=messages,
         max_tokens=300
     )

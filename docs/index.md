@@ -69,7 +69,7 @@ from onellm import ChatCompletion
 
 # Basic usage (identical to OpenAI's client)
 response = ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[
         {"role": "system", "content": "You are a helpful assistant."},
         {"role": "user", "content": "Hello!"}

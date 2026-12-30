@@ -18,7 +18,7 @@ def basic_chat_completion():
     print("=== Basic Chat Completion ===")
 
     response = client.chat.completions.create(
-        model="cohere/command-r-plus",
+        model="cohere/command-r-plus-08-2024",
         messages=[
             {"role": "system", "content": "You are a helpful assistant."},
             {"role": "user", "content": "What makes Cohere's models special for enterprise use?"}
@@ -34,7 +34,7 @@ def streaming_example():
     print("\n=== Streaming Example ===")
 
     stream = client.chat.completions.create(
-        model="cohere/command-r",
+        model="cohere/command-r-08-2024",
         messages=[
             {"role": "user", "content": "Explain the concept of retrieval-augmented generation (RAG)."}
         ],
@@ -59,7 +59,7 @@ def multi_turn_conversation():
     ]
 
     response = client.chat.completions.create(
-        model="cohere/command-r",
+        model="cohere/command-r-08-2024",
         messages=messages,
         max_tokens=200
     )
@@ -71,7 +71,7 @@ def structured_generation_example():
     print("\n=== Structured Generation Example ===")
 
     response = client.chat.completions.create(
-        model="cohere/command-r-plus",
+        model="cohere/command-r-plus-08-2024",
         messages=[
             {
                 "role": "system",
@@ -97,10 +97,8 @@ def different_cohere_models():
     print("\n=== Different Cohere Models ===")
 
     models = [
-        ("cohere/command-r", "Command R (efficient, good for chat)"),
-        ("cohere/command-r-plus", "Command R+ (most capable)"),
-        ("cohere/command", "Command (legacy)"),
-        ("cohere/command-light", "Command Light (fastest)")
+        ("cohere/command-r-08-2024", "Command R (efficient, good for chat)"),
+        ("cohere/command-r-plus-08-2024", "Command R+ (most capable)"),
     ]
 
     prompt = "What is natural language processing?"
@@ -133,7 +131,7 @@ def rag_style_example():
     """
 
     response = client.chat.completions.create(
-        model="cohere/command-r-plus",
+        model="cohere/command-r-plus-08-2024",
         messages=[
             {
                 "role": "system",
@@ -168,7 +166,7 @@ def summarization_example():
     """
 
     response = client.chat.completions.create(
-        model="cohere/command-r",
+        model="cohere/command-r-08-2024",
         messages=[
             {
                 "role": "user",
@@ -197,7 +195,7 @@ def code_explanation_example():
     """
 
     response = client.chat.completions.create(
-        model="cohere/command-r-plus",
+        model="cohere/command-r-plus-08-2024",
         messages=[
             {
                 "role": "user",

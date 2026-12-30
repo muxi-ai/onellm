@@ -161,12 +161,12 @@ class OpenAIProvider(Provider):
     # Realtime capabilities
     realtime_support = False  # No realtime API yet
 
-    # Name of the max-tokens field sent to /completions. OpenAI-compatible
-    # servers whose legacy completions endpoint only reads ``max_tokens``
-    # override this.
-    completions_max_tokens_param = "max_completion_tokens"
-    # The same for /chat/completions. Servers that only document ``max_tokens``
-    # may ignore the newer name, which removes the limit without an error.
+    # Name of the max-tokens field sent to /completions. OpenAI rejects
+    # ``max_completion_tokens`` there, also for its newest models.
+    completions_max_tokens_param = "max_tokens"
+    # The same for /chat/completions, where OpenAI wants the newer name. Servers
+    # that only document ``max_tokens`` may ignore the newer name, which removes
+    # the limit without an error.
     chat_max_tokens_param = "max_completion_tokens"
 
     def _should_drop_temperature(self, model: str, reasoning_effort: str | None = None) -> bool:
@@ -771,7 +771,7 @@ class OpenAIProvider(Provider):
         Returns:
             CompletionResponse or generator yielding completion chunks
         """
-        # Handle max_tokens -> max_completion_tokens renaming for OpenAI API
+        # Rename max_tokens for providers whose completions endpoint needs it
         if "max_tokens" in kwargs and self.completions_max_tokens_param != "max_tokens":
             kwargs[self.completions_max_tokens_param] = kwargs.pop("max_tokens")
 

@@ -94,6 +94,17 @@ OpenAI shuts down `whisper-1`, the `gpt-4o-transcribe` models and `/v1/audio/tra
 
 Lists such as `timestamp_granularities=["word"]` were sent in a form that OpenAI ignored, so word timestamps never came back.
 
+### Fixed: Vertex AI and Bedrock locations, and text completions
+
+- **Vertex AI**: the locations `global`, `us` and `eu` work. Gemini 3.6 Flash runs only there. Set one with `ONELLM_PROVIDERS__VERTEXAI__LOCATION`.
+- **Bedrock**: `ONELLM_PROVIDERS__BEDROCK__REGION` and `ONELLM_PROVIDERS__BEDROCK__PROFILE` were ignored, and now work. `bedrock.json` still wins over them.
+- **OpenAI**: `Completion.create` with `max_tokens` always failed, because OneLLM renamed the option. It works again, for example with `gpt-5.4-mini`.
+
+### Documentation
+
+- The README, docs and examples use models that still exist. Most of the old ones have been shut down by their providers.
+- The setup pages for Azure, Bedrock and Vertex AI now match what the code reads.
+
 ## 0.20261227.0 - Cerebras and Tinker providers; security floors
 
 **Status**: Development Status :: 5 - Production/Stable

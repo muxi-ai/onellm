@@ -12,7 +12,7 @@ This directory contains examples for 24 providers supported by OneLLM. Each exam
    - Required: `OPENAI_API_KEY`
 
 2. **[Anthropic](anthropic_example.py)** - Claude models with extended context
-   - Claude 3.5 Sonnet, Claude 3 Haiku
+   - Claude Sonnet 4.6, Claude Haiku 4.5
    - Multi-turn conversations, code generation
    - Required: `ANTHROPIC_API_KEY`
 

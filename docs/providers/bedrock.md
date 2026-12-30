@@ -101,7 +101,7 @@ client = Client()
 
 async def main():
     response = await client.chat.completions.create(
-        model="bedrock/claude-3-5-sonnet",
+        model="bedrock/global.anthropic.claude-sonnet-4-6",
         messages=[
             {"role": "system", "content": "You are a helpful assistant."},
             {"role": "user", "content": "Explain quantum computing in simple terms."}
@@ -120,7 +120,7 @@ asyncio.run(main())
 ```python
 async def stream_example():
     stream = await client.chat.completions.create(
-        model="bedrock/claude-3-haiku",  # Faster model for streaming
+        model="bedrock/global.anthropic.claude-haiku-4-5-20251001-v1:0",  # Faster model for streaming
         messages=[{"role": "user", "content": "Write a story about a robot."}],
         max_tokens=500,
         stream=True
@@ -142,7 +142,7 @@ async def vision_example():
         image_data = base64.b64encode(f.read()).decode()
 
     response = await client.chat.completions.create(
-        model="bedrock/claude-3-5-sonnet",  # or nova-pro
+        model="bedrock/global.anthropic.claude-sonnet-4-6",  # or nova-pro
         messages=[{
             "role": "user",
             "content": [
@@ -179,11 +179,8 @@ async def embedding_example():
 ### Chat Models
 
 #### Anthropic Claude
-- `bedrock/claude-3-5-sonnet` - Latest, most capable
-- `bedrock/claude-3-5-haiku` - Fast, efficient
-- `bedrock/claude-3-opus` - Most powerful (legacy)
-- `bedrock/claude-3-sonnet` - Balanced
-- `bedrock/claude-3-haiku` - Fastest
+- `bedrock/global.anthropic.claude-sonnet-4-6` - Balanced
+- `bedrock/global.anthropic.claude-haiku-4-5-20251001-v1:0` - Fast
 
 #### Meta Llama
 - `bedrock/llama3-2-90b` - Large multimodal
@@ -224,7 +221,7 @@ Bedrock can automatically route requests to the best available region:
 
 ```python
 response = await client.chat.completions.create(
-    model="bedrock/claude-3-5-sonnet",
+    model="bedrock/global.anthropic.claude-sonnet-4-6",
     messages=[{"role": "user", "content": "Hello"}],
     # Cross-region inference is enabled by default
 )
@@ -251,7 +248,7 @@ You can also use full Bedrock model IDs:
 
 ```python
 response = await client.chat.completions.create(
-    model="bedrock/anthropic.claude-3-5-sonnet-20241022-v2:0",
+    model="bedrock/global.anthropic.claude-sonnet-4-6",
     messages=[{"role": "user", "content": "Hello"}]
 )
 ```

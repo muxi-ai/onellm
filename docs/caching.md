@@ -37,19 +37,19 @@ onellm.init_cache()
 
 # Use OneLLM normally - responses are cached automatically
 response = ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "What is Python?"}]
 )
 # First call: ~2000ms (API call + cached)
 
 response = ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "What is Python?"}]
 )
 # Second call: <1ms (hash cache hit - exact match)
 
 response = ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "Tell me about the Python programming language"}]
 )
 # Third call: ~18ms (semantic cache hit - 95%+ similar)
@@ -282,7 +282,7 @@ Streaming responses are **fully cached** and simulated naturally:
 ```python
 # Streaming requests check cache and simulate streaming from cached responses
 for chunk in ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "What is Python?"}],
     stream=True
 ):
@@ -333,7 +333,7 @@ onellm.init_cache()
 # During development, repeatedly test similar prompts
 for prompt in ["What is Python?", "Tell me about Python", "Explain Python"]:
     response = ChatCompletion.create(
-        model="openai/gpt-4",
+        model="openai/gpt-5.4",
         messages=[{"role": "user", "content": prompt}]
     )
     # First: API call, subsequent: cache hits
@@ -360,7 +360,7 @@ def chat():
     data = request.json
 
     response = ChatCompletion.create(
-        model="openai/gpt-4",
+        model="openai/gpt-5.4",
         messages=data['messages']
     )
 
@@ -414,7 +414,7 @@ def timed_chat_completion(**kwargs):
 
 # Use wrapper
 response = timed_chat_completion(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "Hello"}]
 )
 ```

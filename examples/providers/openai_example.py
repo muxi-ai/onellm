@@ -22,7 +22,7 @@ def basic_chat_completion():
     print("=== Basic Chat Completion ===")
 
     response = client.chat.completions.create(
-        model="openai/gpt-4o-mini",
+        model="openai/gpt-5.4-mini",
         messages=[
             {"role": "system", "content": "You are a helpful assistant."},
             {"role": "user", "content": "Explain quantum computing in simple terms."},
@@ -40,7 +40,7 @@ def streaming_example():
     print("\n=== Streaming Example ===")
 
     stream = client.chat.completions.create(
-        model="openai/gpt-4o-mini",
+        model="openai/gpt-5.4-mini",
         messages=[{"role": "user", "content": "Count from 1 to 5 slowly."}],
         stream=True,
     )
@@ -79,7 +79,7 @@ def function_calling_example():
     ]
 
     response = client.chat.completions.create(
-        model="openai/gpt-4o-mini",
+        model="openai/gpt-5.4-mini",
         messages=[{"role": "user", "content": "What's the weather like in New York?"}],
         tools=tools,
         tool_choice="auto",
@@ -113,7 +113,7 @@ def json_mode_example():
     print("\n=== JSON Mode Example ===")
 
     response = client.chat.completions.create(
-        model="openai/gpt-4o-mini",
+        model="openai/gpt-5.4-mini",
         messages=[
             {"role": "system", "content": "You are a helpful assistant that outputs JSON."},
             {"role": "user", "content": "List 3 programming languages with their key features."},

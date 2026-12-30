@@ -188,8 +188,13 @@ class BedrockProvider(Provider):
         self.config = get_provider_config("bedrock")
 
         # Extract AWS-specific parameters
-        self.profile = kwargs.pop("profile", bedrock_config.get("profile"))
-        self.region = kwargs.pop("region", bedrock_config.get("region", "us-east-1"))
+        # (bedrock.json wins over the global configuration)
+        self.profile = kwargs.pop(
+            "profile", bedrock_config.get("profile", self.config.get("profile"))
+        )
+        self.region = kwargs.pop(
+            "region", bedrock_config.get("region", self.config.get("region") or "us-east-1")
+        )
         self.aws_access_key_id = kwargs.pop(
             "aws_access_key_id", bedrock_config.get("aws_access_key_id")
         )
