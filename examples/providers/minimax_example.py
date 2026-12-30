@@ -13,7 +13,7 @@ import os
 from onellm import OpenAI
 
 # Initialize the client (it automatically detects MiniMax from the model name)
-# Uses MINMAX_API_KEY environment variable by default
+# Uses MINIMAX_API_KEY environment variable by default
 client = OpenAI()
 
 
@@ -218,8 +218,8 @@ def main():
     print("MiniMax Provider Examples\n")
 
     # Check if API key is set
-    if not os.environ.get("MINMAX_API_KEY"):
-        print("Please set MINMAX_API_KEY environment variable")
+    if not os.environ.get("MINIMAX_API_KEY"):
+        print("Please set MINIMAX_API_KEY environment variable")
         print("Get your API key from: https://platform.minimax.io/")
         return
 

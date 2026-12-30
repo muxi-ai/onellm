@@ -77,7 +77,7 @@ class CohereProvider(Provider):
     json_mode_support = False  # No explicit JSON mode
 
     # Multi-modal capabilities
-    vision_support = False  # Currently no vision support in chat
+    vision_support = True  # Command A Vision and later support images
     audio_input_support = False  # No audio support
     video_input_support = False  # No video support
 
@@ -172,7 +172,14 @@ class CohereProvider(Provider):
             if role == "developer":
                 role = "system"
             converted: dict[str, Any] = {"role": role, "content": text}
-            if role == "tool":
+            content = data.get("content")
+            if role == "user" and isinstance(content, list) and any(
+                part.get("type") == "image_url" for part in content
+            ):
+                converted["content"] = [
+                    part for part in content if part.get("type") in ("text", "image_url")
+                ]
+            elif role == "tool":
                 converted["tool_call_id"] = data.get("tool_call_id")
             elif role == "assistant" and data.get("tool_calls"):
                 converted = {

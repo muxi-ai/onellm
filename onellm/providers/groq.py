@@ -39,7 +39,7 @@ class GroqProvider(OpenAICompatibleProvider):
     json_mode_support = True
 
     # Multi-modal capabilities
-    vision_support = True          # Limited to specific models
+    vision_support = True          # Some models support vision
     audio_input_support = False    # No direct audio input
     video_input_support = False    # No video support
 
@@ -52,32 +52,6 @@ class GroqProvider(OpenAICompatibleProvider):
 
     # Additional capabilities
     function_calling_support = True  # Supports function calling
-
-    def _process_messages_for_vision(self, messages: list, model: str) -> list:
-        """
-        Process messages for vision models.
-
-        Groq has limited vision support only for specific models.
-        """
-        # Check if any message contains images
-        has_images = any(
-            isinstance(msg.get("content"), list) and
-            any(item.get("type") in ["image_url", "image"] for item in msg.get("content", []))
-            for msg in messages
-        )
-
-        if has_images:
-            # Only specific models support vision
-            vision_models = {"llava-v1.5-7b-4096-preview"}
-            if model not in vision_models:
-                from ..errors import InvalidRequestError
-                raise InvalidRequestError(
-                    f"Model '{model}' does not support vision inputs. "
-                    f"Use a vision-capable model like 'llava-v1.5-7b-4096-preview'.",
-                    provider=self.provider_name
-                )
-
-        return messages
 
 # Register the Groq provider
 register_provider("groq", GroqProvider)

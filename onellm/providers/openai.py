@@ -78,7 +78,7 @@ GPT_IMAGE_MIN_TIMEOUT = 180
 # models work without a release. gpt-4o, gpt-4-turbo and gpt-4-*-vision-preview
 # do not match.
 _TEXT_ONLY_MODEL_RE = re.compile(
-    r"(ft:)?(gpt-3\.5|o1-mini|o1-preview|o3-mini|gpt-4(-32k)?(-\d{4})?(-preview)?(:|$))"
+    r"(ft:)?(gpt-3\.?5|o1-mini|o1-preview|o3-mini|gpt-4(-32k)?(-\d{4})?(-preview)?(:|$))"
 )
 
 # Reasoning models reject sampling options such as temperature while they reason.
@@ -89,6 +89,28 @@ _REASONING_OFF_BY_DEFAULT_RE = re.compile(
 )
 # Models that need the Responses API for function tools.
 _RESPONSES_TOOLS_MODEL_RE = re.compile(r"(ft:)?gpt-(5\.[6-9]|[6-9])(\D|$)")
+SAMPLING_PARAMS = ("temperature", "top_p", "frequency_penalty", "presence_penalty")
+
+
+def is_reasoning_model(model: str) -> bool:
+    """Whether this is an OpenAI reasoning model, with or without a vendor prefix."""
+    # Gateways such as OpenRouter put a vendor in front of the name ("openai/gpt-4o").
+    return bool(_REASONING_MODEL_RE.match(model.rsplit("/", 1)[-1]))
+
+
+def rejects_sampling_params(model: str, reasoning_effort: str | None = None) -> bool:
+    """Whether the model rejects ``SAMPLING_PARAMS`` at this reasoning effort."""
+    if not is_reasoning_model(model):
+        return False
+    if reasoning_effort is None:
+        return not _REASONING_OFF_BY_DEFAULT_RE.match(model.rsplit("/", 1)[-1])
+    return reasoning_effort != "none"
+
+
+def needs_responses_api(model: str, params: dict[str, Any]) -> bool:
+    """Whether OpenAI only accepts this request through the Responses API."""
+    return bool(params.get("tools")) and bool(_RESPONSES_TOOLS_MODEL_RE.match(model))
+
 
 # Realtime models are chat models. Without this they may answer the text or
 # comment on it instead of reading it.
@@ -143,20 +165,17 @@ class OpenAIProvider(Provider):
     # servers whose legacy completions endpoint only reads ``max_tokens``
     # override this.
     completions_max_tokens_param = "max_completion_tokens"
+    # The same for /chat/completions. Servers that only document ``max_tokens``
+    # may ignore the newer name, which removes the limit without an error.
+    chat_max_tokens_param = "max_completion_tokens"
 
     def _should_drop_temperature(self, model: str, reasoning_effort: str | None = None) -> bool:
         """Whether to strip ``temperature`` and similar options, which reasoning models reject."""
-        # Gateways such as OpenRouter put a vendor in front of the name ("openai/gpt-4o").
-        name = model.rsplit("/", 1)[-1]
-        if not _REASONING_MODEL_RE.match(name):
-            return False
-        if reasoning_effort is None:
-            return not _REASONING_OFF_BY_DEFAULT_RE.match(name)
-        return reasoning_effort != "none"
+        return rejects_sampling_params(model, reasoning_effort)
 
     def _needs_responses_api(self, model: str, params: dict[str, Any]) -> bool:
         """Whether this request only works through ``/v1/responses``."""
-        return bool(params.get("tools")) and bool(_RESPONSES_TOOLS_MODEL_RE.match(model))
+        return needs_responses_api(model, params)
 
     def __init__(self, **kwargs):
         """
@@ -542,10 +561,10 @@ class OpenAIProvider(Provider):
 
         # Handle max_tokens -> max_completion_tokens renaming for OpenAI API
         if "max_tokens" in kwargs:
-            kwargs["max_completion_tokens"] = kwargs.pop("max_tokens")
+            kwargs[self.chat_max_tokens_param] = kwargs.pop("max_tokens")
 
         if self._should_drop_temperature(model, kwargs.get("reasoning_effort")):
-            for param in ("temperature", "top_p", "frequency_penalty", "presence_penalty"):
+            for param in SAMPLING_PARAMS:
                 kwargs.pop(param, None)
 
         # Filter out client-side parameters that shouldn't be sent to the API
@@ -601,6 +620,7 @@ class OpenAIProvider(Provider):
                                 role=delta_data.get("role"),
                                 function_call=delta_data.get("function_call"),
                                 tool_calls=delta_data.get("tool_calls"),
+                                reasoning_content=delta_data.get("reasoning_content"),
                                 finish_reason=choice_data.get("finish_reason"),
                             )
                             # Create a StreamingChoice object

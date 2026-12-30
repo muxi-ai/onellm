@@ -16,6 +16,37 @@ OpenAI's newer models reject function tools on `/v1/chat/completions`, either al
 - `top_p`, `frequency_penalty` and `presence_penalty` are now dropped where `temperature` is, because these models reject them too.
 - Gateways such as OpenRouter and Vercel lost `temperature` for every model whose name starts with `openai/`, including `openai/gpt-4o`. Only reasoning models lose it now.
 
+### Fixed: tools with Claude, Gemini, Bedrock and Cohere
+
+These providers have their own format for tools. OneLLM now converts tools, tool calls and tool results in both directions, streaming included, so the OpenAI format works everywhere.
+
+- **Claude and MiniMax**: `tools`, `tool_choice` and `parallel_tool_calls` work.
+- **Gemini and Vertex AI**: Gemini 3 and later need a signature on every tool call. OneLLM returns it in `tool_calls[i]["extra_content"]`. Send the tool calls back unchanged to keep it; without it OneLLM sends the placeholder that Google documents.
+- **Bedrock**: tools go through the Converse API.
+- **Cohere**: messages, tools and streaming now follow the v2 API.
+- **Different output**: `finish_reason` now has the OpenAI values (`stop`, `length`, `tool_calls`) for these providers. Claude returned `end_turn` before, for example.
+
+### Fixed: other problems with Claude, Gemini and Cohere
+
+- **Claude**: `temperature` and `top_p` are dropped for Claude 4.7 and later, which reject them. Claude 4.0 to 4.6 reject the two together, so only `temperature` is sent.
+- **Claude**: the default `max_tokens` is 16000, up from 1000, because thinking counts toward it on Claude 5.
+- **Claude**: every system message is sent. Only the first one was before. Image URLs are sent too.
+- **Gemini, Vertex AI and Cohere**: streaming returned no text, and now works.
+
+### Fixed: images with Mistral, Groq, xAI, DeepSeek, MiniMax, Cohere, Ollama and Azure
+
+OneLLM refused images for current models of these providers, or removed them from the message with only a warning. The images now go to the API, which decides if the model can read them.
+
+- **Different behavior**: a model that cannot read images now returns an error from the provider, instead of an answer that ignores the image.
+
+### Fixed: options that were lost
+
+- **Ollama**: `temperature` and `top_p` had no effect, because they were sent in a place that Ollama does not read. **Answers can change** if you set them.
+- **DeepSeek, Together, GLM and Perplexity**: `max_tokens` keeps its name, because their API reference does not list `max_completion_tokens`.
+- **DeepSeek**: a request with tools fails when an earlier assistant message has no `reasoning_content`. OneLLM turns thinking off for that request, unless you set `thinking` or `reasoning_effort`. Streaming chunks now include `delta.reasoning_content`, so you can keep it.
+- **Azure**: deployments that are named after their model get the same fixes as OpenAI: `max_completion_tokens`, no `temperature` where the model rejects it, and the Responses API for tools with GPT-5.6 and later.
+- **MiniMax**: the key is read from `MINIMAX_API_KEY`. The old name, `MINMAX_API_KEY`, was a typo and still works.
+
 ### Fixed: OpenAI image generation
 
 OpenAI shut down DALL-E 2 and 3 on May 12, 2026, so `Image.create()` failed with its default model, and OneLLM rejected every newer OpenAI image model.

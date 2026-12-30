@@ -19,7 +19,7 @@ This directory contains examples for 24 providers supported by OneLLM. Each exam
 3. **[MiniMax](minimax_example.py)** - M2 models with interleaved thinking
    - Advanced reasoning, agentic capabilities
    - Anthropic-compatible API
-   - Required: `MINMAX_API_KEY`
+   - Required: `MINIMAX_API_KEY`
 
 4. **[Google AI Studio](google_example.py)** - Gemini models with multimodal support
    - Vision capabilities, long context

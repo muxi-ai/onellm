@@ -14,7 +14,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 from onellm import config as onellm_config
-from onellm.errors import AuthenticationError, InvalidRequestError
+from onellm.errors import AuthenticationError
 from onellm.providers import get_provider
 from onellm.providers.mistral import MistralProvider
 
@@ -275,14 +275,13 @@ class TestMistralProvider:
                 assert response.data[0].embedding == [0.1, 0.2, 0.3, 0.4, 0.5]
             assert response.model == "mistral-embed"
 
-    def test_vision_model_validation(self, mock_env_api_key):
-        """Test vision model validation."""
+    def test_images_reach_the_api(self, mock_env_api_key):
+        """Mistral decides which models can read images."""
         with patch("onellm.providers.mistral.get_provider_config") as mock_get_config:
             mock_get_config.return_value = {"api_key": "test-key"}
 
             provider = MistralProvider()
 
-            # Test with non-vision model and image content
             messages = [
                 {
                     "role": "user",
@@ -298,18 +297,9 @@ class TestMistralProvider:
                 }
             ]
 
-            # Should raise InvalidRequestError for non-vision model
-            with pytest.raises(InvalidRequestError) as exc_info:
-                provider._process_messages_for_vision(messages, "mistral-large-latest")
-
-            assert "does not support vision inputs" in str(exc_info.value)
-
-            # Should work fine with vision model
-            try:
-                processed = provider._process_messages_for_vision(messages, "pixtral-12b-2409")
-                assert len(processed) == 1
-            except InvalidRequestError:
-                pytest.fail("Should not raise error for vision model")
+            for model in ("mistral-large-latest", "mistral-small-latest", "pixtral-12b-2409"):
+                processed = provider._process_messages_for_vision(messages, model)
+                assert processed == messages
 
     def test_api_base_configuration(self, mock_env_api_key):
         """Test that API base URL can be configured."""
