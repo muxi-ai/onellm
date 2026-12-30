@@ -25,7 +25,6 @@ This is different from Vertex AI which is Google Cloud's enterprise offering.
 """
 
 import json
-import time
 from collections.abc import AsyncGenerator
 from typing import Any
 
@@ -44,17 +43,15 @@ from ..http_pool import get_session_safe
 from ..models import (
     ChatCompletionChunk,
     ChatCompletionResponse,
-    Choice,
-    ChoiceDelta,
     CompletionChoice,
     CompletionResponse,
     EmbeddingData,
     EmbeddingResponse,
     FileObject,
-    StreamingChoice,
 )
 from ..types import Message
 from ..utils.retry import RetryConfig
+from . import _gemini
 from .base import Provider, register_provider
 
 
@@ -143,56 +140,7 @@ class GoogleProvider(Provider):
         Returns:
             Tuple of (system_instruction, contents)
         """
-        system_instruction = None
-        contents = []
-
-        for message in messages:
-            role = message.get("role", "user")
-            content = message.get("content", "")
-
-            if role == "system":
-                # System messages become system_instruction
-                if system_instruction:
-                    system_instruction += "\n\n" + content
-                else:
-                    system_instruction = content
-            else:
-                # Convert to Gemini format
-                gemini_role = "user" if role == "user" else "model"
-
-                # Handle different content types
-                if isinstance(content, str):
-                    parts = [{"text": content}]
-                elif isinstance(content, list):
-                    # Handle multi-modal content
-                    parts = []
-                    for item in content:
-                        if item.get("type") == "text":
-                            parts.append({"text": item.get("text", "")})
-                        elif item.get("type") == "image_url":
-                            # Handle image content
-                            image_url = item.get("image_url", {})
-                            if isinstance(image_url, dict):
-                                url = image_url.get("url", "")
-                            else:
-                                url = image_url
-
-                            # Google expects base64 data or GCS URLs
-                            if url.startswith("data:"):
-                                # Extract base64 data
-                                mime_type, data = url.split(",", 1)
-                                mime_type = mime_type.split(";")[0].split(":")[1]
-                                parts.append(
-                                    {"inline_data": {"mime_type": mime_type, "data": data}}
-                                )
-                            else:
-                                parts.append({"file_data": {"file_uri": url}})
-                else:
-                    parts = [{"text": str(content)}]
-
-                contents.append({"role": gemini_role, "parts": parts})
-
-        return system_instruction, contents
+        return _gemini.convert_messages(messages)
 
     async def _make_request(
         self,
@@ -340,52 +288,7 @@ class GoogleProvider(Provider):
         Returns:
             OpenAI-compatible response
         """
-        candidates = gemini_response.get("candidates", [])
-
-        choices = []
-        for i, candidate in enumerate(candidates):
-            content = candidate.get("content", {})
-            parts = content.get("parts", [])
-
-            # Combine all text parts
-            text = ""
-            for part in parts:
-                if "text" in part:
-                    text += part["text"]
-
-            # Get finish reason
-            finish_reason = candidate.get("finishReason", "stop").lower()
-            if finish_reason == "stop":
-                finish_reason = "stop"
-            elif finish_reason == "max_tokens":
-                finish_reason = "length"
-            elif finish_reason == "safety":
-                finish_reason = "content_filter"
-
-            choice = Choice(
-                message={"role": "assistant", "content": text},
-                finish_reason=finish_reason,
-                index=i,
-            )
-            choices.append(choice)
-
-        # Get token usage if available
-        usage_metadata = gemini_response.get("usageMetadata", {})
-        usage = {
-            "prompt_tokens": usage_metadata.get("promptTokenCount", 0),
-            "completion_tokens": usage_metadata.get("candidatesTokenCount", 0),
-            "total_tokens": usage_metadata.get("totalTokenCount", 0),
-        }
-
-        return ChatCompletionResponse(
-            id=f"gemini-{int(time.time())}",
-            object="chat.completion",
-            created=int(time.time()),
-            model=model,
-            choices=choices,
-            usage=usage,
-            system_fingerprint=None,
-        )
+        return _gemini.convert_response(gemini_response, model, "gemini")
 
     async def create_chat_completion(
         self, messages: list[Message], model: str, stream: bool = False, **kwargs
@@ -402,76 +305,28 @@ class GoogleProvider(Provider):
         Returns:
             ChatCompletionResponse or async generator
         """
-        # Convert messages to Gemini format
-        system_instruction, contents = self._convert_messages_to_gemini(messages)
-
-        # Build request data
-        data = {
-            "contents": contents,
-            "generationConfig": {
-                "maxOutputTokens": kwargs.get("max_tokens", 1000),
-                "temperature": kwargs.get("temperature", 1.0),
-                "topP": kwargs.get("top_p", 1.0),
-                "topK": kwargs.get("top_k", 40),
-            },
-        }
-
-        # Add system instruction if present
-        if system_instruction:
-            data["systemInstruction"] = {"parts": [{"text": system_instruction}]}
-
-        # Add response format if specified
-        if kwargs.get("response_format", {}).get("type") == "json_object":
-            data["generationConfig"]["responseMimeType"] = "application/json"
+        data = _gemini.build_request(messages, model, kwargs)
 
         # Determine endpoint
         endpoint = f"models/{model}:generateContent"
         if stream:
-            endpoint = f"models/{model}:streamGenerateContent"
+            endpoint = f"models/{model}:streamGenerateContent?alt=sse"
             data["generationConfig"]["candidateCount"] = 1
 
         # Make request
         if stream:
             # Handle streaming
             async def stream_generator():
+                converter = _gemini.StreamConverter(model, "gemini")
                 async for chunk in await self._make_request(
                     method="POST",
                     path=endpoint,
                     data=data,
                     stream=True,
                 ):
-                    # Convert Gemini streaming format to OpenAI format
-                    candidates = chunk.get("candidates", [])
-                    if candidates:
-                        candidate = candidates[0]
-                        content = candidate.get("content", {})
-                        parts = content.get("parts", [])
-
-                        for part in parts:
-                            if "text" in part:
-                                delta = ChoiceDelta(
-                                    content=part["text"],
-                                    role=None,
-                                    function_call=None,
-                                    tool_calls=None,
-                                )
-
-                                choice = StreamingChoice(
-                                    delta=delta,
-                                    finish_reason=None,
-                                    index=0,
-                                )
-
-                                chunk_obj = ChatCompletionChunk(
-                                    id=f"gemini-{int(time.time())}",
-                                    object="chat.completion.chunk",
-                                    created=int(time.time()),
-                                    model=model,
-                                    choices=[choice],
-                                    system_fingerprint=None,
-                                )
-
-                                yield chunk_obj
+                    converted = converter.convert(chunk)
+                    if converted:
+                        yield converted
 
             return stream_generator()
         else:

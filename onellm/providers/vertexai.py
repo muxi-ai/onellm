@@ -26,7 +26,6 @@ enterprise AI platform with Gemini and other foundation models.
 
 import json
 import os
-import time
 from collections.abc import AsyncGenerator
 from typing import Any
 
@@ -54,18 +53,25 @@ from ..http_pool import get_session_safe
 from ..models import (
     ChatCompletionChunk,
     ChatCompletionResponse,
-    Choice,
-    ChoiceDelta,
     CompletionChoice,
     CompletionResponse,
     EmbeddingData,
     EmbeddingResponse,
     FileObject,
-    StreamingChoice,
 )
 from ..types import Message
 from ..utils.retry import RetryConfig
+from . import _gemini
 from .base import Provider, register_provider
+
+
+def _api_host(location: str) -> str:
+    """Return the API host of a region, a multi-region or the global endpoint."""
+    if location == "global":
+        return "aiplatform.googleapis.com"
+    if location in ("us", "eu"):
+        return f"aiplatform.{location}.rep.googleapis.com"
+    return f"{location}-aiplatform.googleapis.com"
 
 
 class VertexAIProvider(Provider):
@@ -96,7 +102,8 @@ class VertexAIProvider(Provider):
         Args:
             service_account_json: Path to service account JSON file
             project_id: Google Cloud project ID
-            location: Google Cloud region (default: us-central1)
+            location: Google Cloud region (default: us-central1), a multi-region
+                ("us" or "eu"), or "global"
             **kwargs: Additional configuration options
         """
         if not VERTEX_AI_AVAILABLE:
@@ -168,7 +175,7 @@ class VertexAIProvider(Provider):
         )
 
         # API endpoint
-        self.api_base = f"https://{self.location}-aiplatform.googleapis.com/v1"
+        self.api_base = f"https://{_api_host(self.location)}/v1"
 
         # Create retry configuration
         self.retry_config = RetryConfig(
@@ -201,57 +208,8 @@ class VertexAIProvider(Provider):
         Returns:
             Tuple of (vertex_contents, system_instruction)
         """
-        vertex_contents = []
-        system_instruction = None
-
-        for message in messages:
-            role = message.get("role", "user")
-            content = message.get("content", "")
-
-            if role == "system":
-                # Vertex AI uses a separate systemInstruction field
-                if system_instruction:
-                    system_instruction += "\n\n" + content
-                else:
-                    system_instruction = content
-            else:
-                # Convert role names
-                vertex_role = "model" if role == "assistant" else "user"
-
-                # Handle different content types
-                if isinstance(content, str):
-                    vertex_contents.append({"role": vertex_role, "parts": [{"text": content}]})
-                elif isinstance(content, list):
-                    # Handle multi-modal content
-                    parts = []
-                    for item in content:
-                        if item.get("type") == "text":
-                            parts.append({"text": item.get("text", "")})
-                        elif item.get("type") == "image_url":
-                            # Handle image content
-                            image_url = item.get("image_url", {})
-                            if isinstance(image_url, dict):
-                                url = image_url.get("url", "")
-                            else:
-                                url = image_url
-
-                            # Handle base64 images
-                            if url.startswith("data:"):
-                                mime_type, data = url.split(",", 1)
-                                mime_type = mime_type.split(";")[0].split(":")[1]
-                                parts.append(
-                                    {"inline_data": {"mime_type": mime_type, "data": data}}
-                                )
-                            else:
-                                # GCS URLs
-                                parts.append({"file_data": {"file_uri": url}})
-
-                    if parts:
-                        vertex_contents.append({"role": vertex_role, "parts": parts})
-                else:
-                    vertex_contents.append({"role": vertex_role, "parts": [{"text": str(content)}]})
-
-        return vertex_contents, system_instruction
+        system_instruction, contents = _gemini.convert_messages(messages)
+        return contents, system_instruction
 
     async def _make_request(
         self,
@@ -403,52 +361,7 @@ class VertexAIProvider(Provider):
         Returns:
             OpenAI-compatible response
         """
-        candidates = vertex_response.get("candidates", [])
-
-        choices = []
-        for i, candidate in enumerate(candidates):
-            content = candidate.get("content", {})
-            parts = content.get("parts", [])
-
-            # Combine all text parts
-            text = ""
-            for part in parts:
-                if "text" in part:
-                    text += part["text"]
-
-            # Get finish reason
-            finish_reason = candidate.get("finishReason", "STOP").lower()
-            if finish_reason == "stop":
-                finish_reason = "stop"
-            elif finish_reason in ["max_tokens", "token_limit"]:
-                finish_reason = "length"
-            elif finish_reason == "safety":
-                finish_reason = "content_filter"
-
-            choice = Choice(
-                message={"role": "assistant", "content": text},
-                finish_reason=finish_reason,
-                index=i,
-            )
-            choices.append(choice)
-
-        # Get token usage if available
-        usage_metadata = vertex_response.get("usageMetadata", {})
-        usage = {
-            "prompt_tokens": usage_metadata.get("promptTokenCount", 0),
-            "completion_tokens": usage_metadata.get("candidatesTokenCount", 0),
-            "total_tokens": usage_metadata.get("totalTokenCount", 0),
-        }
-
-        return ChatCompletionResponse(
-            id=f"vertex-{int(time.time())}",
-            object="chat.completion",
-            created=int(time.time()),
-            model=model,
-            choices=choices,
-            usage=usage,
-            system_fingerprint=None,
-        )
+        return _gemini.convert_response(vertex_response, model, "vertex")
 
     async def create_chat_completion(
         self, messages: list[Message], model: str, stream: bool = False, **kwargs
@@ -469,75 +382,27 @@ class VertexAIProvider(Provider):
         if "/" in model:
             _, model = model.split("/", 1)
 
-        # Convert messages to Vertex format
-        vertex_contents, system_instruction = self._convert_messages_to_vertex(messages)
-
-        # Build request
-        data = {
-            "contents": vertex_contents,
-            "generationConfig": {
-                "maxOutputTokens": kwargs.get("max_tokens", 1000),
-                "temperature": kwargs.get("temperature", 1.0),
-                "topP": kwargs.get("top_p", 1.0),
-                "topK": kwargs.get("top_k", 40),
-            },
-        }
-
-        # Add system instruction if present
-        if system_instruction:
-            data["systemInstruction"] = {"parts": [{"text": system_instruction}]}
-
-        # Add response format if specified
-        if kwargs.get("response_format", {}).get("type") == "json_object":
-            data["generationConfig"]["responseMimeType"] = "application/json"
+        data = _gemini.build_request(messages, model, kwargs)
 
         # Build endpoint path
         endpoint = f"projects/{self.project_id}/locations/{self.location}/publishers/google/models/{model}:generateContent"  # noqa: E501
         if stream:
-            endpoint = f"projects/{self.project_id}/locations/{self.location}/publishers/google/models/{model}:streamGenerateContent"  # noqa: E501
+            endpoint = f"projects/{self.project_id}/locations/{self.location}/publishers/google/models/{model}:streamGenerateContent?alt=sse"  # noqa: E501
 
         # Make request
         if stream:
             # Handle streaming
             async def stream_generator():
+                converter = _gemini.StreamConverter(model, "vertex")
                 async for chunk in await self._make_request(
                     method="POST",
                     path=endpoint,
                     data=data,
                     stream=True,
                 ):
-                    # Convert Vertex streaming format to OpenAI format
-                    candidates = chunk.get("candidates", [])
-                    if candidates:
-                        candidate = candidates[0]
-                        content = candidate.get("content", {})
-                        parts = content.get("parts", [])
-
-                        for part in parts:
-                            if "text" in part:
-                                delta = ChoiceDelta(
-                                    content=part["text"],
-                                    role=None,
-                                    function_call=None,
-                                    tool_calls=None,
-                                )
-
-                                choice = StreamingChoice(
-                                    delta=delta,
-                                    finish_reason=None,
-                                    index=0,
-                                )
-
-                                chunk_obj = ChatCompletionChunk(
-                                    id=f"vertex-{int(time.time())}",
-                                    object="chat.completion.chunk",
-                                    created=int(time.time()),
-                                    model=model,
-                                    choices=[choice],
-                                    system_fingerprint=None,
-                                )
-
-                                yield chunk_obj
+                    converted = converter.convert(chunk)
+                    if converted:
+                        yield converted
 
             return stream_generator()
         else:

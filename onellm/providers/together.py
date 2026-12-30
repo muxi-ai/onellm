@@ -34,6 +34,7 @@ class TogetherProvider(OpenAICompatibleProvider):
     # Provider configuration
     provider_name = "together"
     default_api_base = "https://api.together.xyz/v1"
+    chat_max_tokens_param = "max_tokens"  # The only name in the API reference
 
     # Set capability flags
     json_mode_support = True

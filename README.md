@@ -84,7 +84,7 @@ onellm download local/nomic-ai/nomic-embed-text-v1.5 --revision e04b7e4c5ea3e3d7
 from onellm import ChatCompletion
 
 response = ChatCompletion.create(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5.4-mini",
     messages=[
         {"role": "system", "content": "You are a helpful assistant."},
         {"role": "user", "content": "Hello, how are you?"}
@@ -127,7 +127,7 @@ OneLLM currently supports **25 providers** with more on the way:
 
 ### Cloud API Providers (22)
 - **Anthropic** - Claude family of models
-- **Anyscale** - Configurable AI platform
+- **Anyscale** - Your own Anyscale service (the public API closed in 2024)
 - **AWS Bedrock** - Access to multiple model families
 - **Azure OpenAI** - Microsoft-hosted OpenAI models
 - **Cerebras** - Wafer-scale inference for open-weight models
@@ -136,10 +136,10 @@ OneLLM currently supports **25 providers** with more on the way:
 - **Fireworks** - Fast inference platform
 - **Moonshot** - Kimi models with long-context capabilities
 - **Google AI Studio** - Gemini models via API key
-- **Groq** - Ultra-fast inference for Llama, Mixtral
-- **GLM (Z.AI)** - OpenAI-compatible GLM-4 family
+- **Groq** - Ultra-fast inference for open-weight models
+- **GLM (Z.AI)** - OpenAI-compatible GLM-5 family
 - **Mistral** - Mistral Large, Medium, Small
-- **OpenAI** - GPT-4o, 3o-mini, GPT Image, Whisper, etc.
+- **OpenAI** - GPT-6, GPT-5, GPT Image, GPT Transcribe, etc.
 - **OpenRouter** - Gateway to 100+ models
 - **Perplexity** - Search-augmented models
 - **Together AI** - Open-source model hosting
@@ -147,7 +147,7 @@ OneLLM currently supports **25 providers** with more on the way:
 - **Vercel AI Gateway** - Gateway to 100+ models from multiple providers
 - **Vertex AI** - Google Cloud's enterprise Gemini
 - **X.AI** - Grok models
-- **MiniMax** - M2 model series with advanced reasoning
+- **MiniMax** - M3 and M4 model series with advanced reasoning
 
 ### Local Providers (3)
 - **`local/`** - In-process HuggingFace embeddings (ONNX Runtime by default, PyTorch fallback)
@@ -168,11 +168,11 @@ Through these providers, you gain access to hundreds of models, including:
   </tr>
   <tr>
     <td><strong>OpenAI Family</strong></td>
-    <td>GPT-4o, GPT-4 Turbo, o3</td>
+    <td>GPT-6, GPT-5.6, GPT-5.4</td>
   </tr>
   <tr>
     <td><strong>Claude Family</strong></td>
-    <td>Claude 3 Opus, Claude 3 Sonnet, Claude 3 Haiku</td>
+    <td>Claude Opus, Claude Sonnet, Claude Haiku</td>
   </tr>
   <tr>
     <td><strong>Llama Family</strong></td>
@@ -184,15 +184,15 @@ Through these providers, you gain access to hundreds of models, including:
   </tr>
   <tr>
     <td><strong>Gemini Family</strong></td>
-    <td>Gemini Pro, Gemini Ultra, Gemini Flash</td>
+    <td>Gemini Flash, Gemini Flash-Lite, Gemini Pro</td>
   </tr>
   <tr>
     <td><strong>Embeddings</strong></td>
-    <td>Ada-002, text-embedding-3-small/large, Cohere embeddings, HuggingFace via <code>local/</code> (ONNX-first)</td>
+    <td>text-embedding-3-small/large, Cohere embeddings, HuggingFace via <code>local/</code> (ONNX-first)</td>
   </tr>
   <tr>
     <td><strong>Multimodal</strong></td>
-    <td>GPT-4 Vision, Claude 3 Vision, Gemini Pro Vision</td>
+    <td>GPT, Claude and Gemini</td>
   </tr>
 </table>
 
@@ -338,7 +338,7 @@ from onellm import ChatCompletion
 
 # Basic usage (identical to OpenAI's client)
 response = ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[
         {"role": "system", "content": "You are a helpful assistant."},
         {"role": "user", "content": "Hello, how are you?"}
@@ -347,7 +347,7 @@ response = ChatCompletion.create(
 
 # Streaming
 for chunk in ChatCompletion.create(
-    model="anthropic/claude-3-opus",
+    model="anthropic/claude-sonnet-4-6",
     messages=[{"role": "user", "content": "Write a poem about AI"}],
     stream=True
 ):
@@ -355,21 +355,21 @@ for chunk in ChatCompletion.create(
 
 # With fallback options
 response = ChatCompletion.create(
-    model=["openai/gpt-4", "anthropic/claude-3-opus", "mistral/mistral-large"],
+    model=["openai/gpt-5.4", "anthropic/claude-sonnet-4-6", "mistral/mistral-large-latest"],
     messages=[{"role": "user", "content": "Explain quantum computing"}]
 )
 
 # With retries and fallbacks for enhanced reliability
 response = ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "Explain quantum computing"}],
-    retries=3,  # Try gpt-4 up to 3 additional times before failing or using fallbacks
-    fallback_models=["anthropic/claude-3-opus", "mistral/mistral-large"]
+    retries=3,  # Try gpt-5.4 up to 3 additional times before failing or using fallbacks
+    fallback_models=["anthropic/claude-sonnet-4-6", "mistral/mistral-large-latest"]
 )
 
 # JSON mode for structured outputs
 response = ChatCompletion.create(
-    model="openai/gpt-4o",
+    model="openai/gpt-5.4",
     messages=[
         {"role": "user", "content": "List the top 3 planets by size"}
     ],
@@ -379,7 +379,7 @@ print(response.choices[0].message["content"])  # Outputs valid, parseable JSON
 
 # Multi-modal with images
 response = ChatCompletion.create(
-    model="openai/gpt-4-vision",
+    model="openai/gpt-5.4",
     messages=[
         {"role": "user", "content": [
             {"type": "text", "text": "What's in this image?"},
@@ -390,7 +390,7 @@ response = ChatCompletion.create(
 
 # Multi-modal with audio
 response = ChatCompletion.create(
-    model="anthropic/claude-3-sonnet",
+    model="anthropic/claude-sonnet-4-6",
     messages=[
         {"role": "user", "content": [
             {"type": "text", "text": "Transcribe and analyze this audio clip"},
@@ -406,7 +406,7 @@ response = ChatCompletion.create(
 from onellm import Completion
 
 response = Completion.create(
-    model="groq/llama3-70b",
+    model="groq/openai/gpt-oss-120b",
     prompt="Once upon a time",
     max_tokens=100
 )
@@ -477,11 +477,11 @@ OneLLM includes built-in fallback support to handle API errors gracefully:
 
 ```python
 response = ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "Hello, how are you?"}],
     fallback_models=[
-        "anthropic/claude-3-haiku",  # Try Claude if GPT-4 fails
-        "openai/gpt-3.5-turbo"       # Try GPT-3.5 if Claude fails
+        "anthropic/claude-haiku-4-5",  # Try Claude if GPT-5.4 fails
+        "openai/gpt-5.4-mini"       # Try GPT-5.4 mini if Claude fails
     ]
 )
 ```
@@ -494,10 +494,10 @@ For transient errors, you can configure OneLLM to retry the same model multiple 
 
 ```python
 response = ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "Hello, how are you?"}],
     retries=3,  # Will try the same model up to 3 additional times if it fails
-    fallback_models=["anthropic/claude-3-haiku", "openai/gpt-3.5-turbo"]
+    fallback_models=["anthropic/claude-haiku-4-5", "openai/gpt-5.4-mini"]
 )
 ```
 
@@ -522,7 +522,7 @@ config:
 ---
 flowchart TD
     START(["Client Request"]) --> REQUEST["Chat/Completion Request"]
-    REQUEST --> PRIMARY["Primary Model<br>e.g., openai/gpt-4"]
+    REQUEST --> PRIMARY["Primary Model<br>e.g., openai/gpt-5.4"]
 
     PRIMARY --> API_CHECK{"API<br>Available?"}
     API_CHECK -->|Yes| MODEL_CHECK{"Model<br>Available?"}
@@ -539,7 +539,7 @@ flowchart TD
 
     RETRY_DECISION -->|No| FALLBACK_CHECK{"Fallbacks<br>Available?"}
 
-    FALLBACK_CHECK -->|Yes| FALLBACK_MODEL["Next Fallback Model<br>e.g., anthropic/claude-3-haiku"]
+    FALLBACK_CHECK -->|Yes| FALLBACK_MODEL["Next Fallback Model<br>e.g., anthropic/claude-haiku-4-5"]
     FALLBACK_MODEL --> FALLBACK_TRY["Try Fallback"]
     FALLBACK_TRY --> FALLBACK_API_CHECK{"API<br>Available?"}
 
@@ -560,7 +560,7 @@ For applications that require structured data, OneLLM supports JSON mode with co
 
 ```python
 response = ChatCompletion.create(
-    model="openai/gpt-4o",
+    model="openai/gpt-5.4",
     messages=[
         {"role": "user", "content": "List the top 3 programming languages with their key features"}
     ],
@@ -585,16 +585,16 @@ Both synchronous and asynchronous APIs are available:
 ```python
 # Synchronous
 response = ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "Hello"}]
 )
 
 # Asynchronous with fallbacks and retries
 response = await ChatCompletion.acreate(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "Hello"}],
     retries=2,
-    fallback_models=["anthropic/claude-3-opus"]
+    fallback_models=["anthropic/claude-sonnet-4-6"]
 )
 ```
 
@@ -611,26 +611,26 @@ onellm.init_cache()
 
 # Use OneLLM normally - responses are cached automatically
 response = ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "What is Python?"}]
 )
 # First call: ~2000ms (API call + cached)
 
 response = ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "What is Python?"}]
 )
 # Second call: 0.0035ms (instant hash cache hit - 570,000x faster!)
 
 response = ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "Tell me about Python programming"}]
 )
 # Third call: ~18ms (semantic cache hit, 95%+ similar - still 100x faster!)
 
 # Streaming responses are also cached and simulated naturally
 for chunk in ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "What is Python?"}],
     stream=True
 ):
@@ -762,7 +762,7 @@ OneLLM is a complete drop-in replacement for the OpenAI client with the OpenAI l
 from openai import OpenAI
 client = OpenAI()
 response = client.chat.completions.create(
-    model="gpt-4",
+    model="gpt-5.4",
     messages=[{"role": "user", "content": "Hello world"}]
 )
 
@@ -770,7 +770,7 @@ response = client.chat.completions.create(
 from onellm import OpenAI  # or Client
 client = OpenAI()            # completely compatible with OpenAI's client
 response = client.chat.completions.create(
-    model="gpt-4",  # automatically adds "openai/" prefix when needed
+    model="gpt-5.4",  # automatically adds "openai/" prefix when needed
     messages=[{"role": "user", "content": "Hello world"}]
 )
 ```
@@ -782,14 +782,14 @@ response = client.chat.completions.create(
 from openai import OpenAI
 client = OpenAI()
 response = client.chat.completions.create(
-    model="gpt-4",
+    model="gpt-5.4",
     messages=[{"role": "user", "content": "Hello world"}]
 )
 
 # After - more concise
 from onellm import ChatCompletion
 response = ChatCompletion.create(
-    model="openai/gpt-4",  # explicitly using provider prefix
+    model="openai/gpt-5.4",  # explicitly using provider prefix
     messages=[{"role": "user", "content": "Hello world"}]
 )
 ```
@@ -800,11 +800,11 @@ response = ChatCompletion.create(
 # Adding fallback options with ChatCompletion
 from onellm import ChatCompletion
 response = ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "Hello world"}],
     fallback_models=[
-        "anthropic/claude-3-haiku",
-        "openai/gpt-3.5-turbo"
+        "anthropic/claude-haiku-4-5",
+        "openai/gpt-5.4-mini"
     ],
     # optional config
     fallback_config={
@@ -815,12 +815,12 @@ response = ChatCompletion.create(
 # Using retries with fallbacks for enhanced reliability
 from onellm import ChatCompletion
 response = ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "Hello world"}],
-    retries=3,  # Will retry gpt-4 up to 3 additional times before using fallbacks
+    retries=3,  # Will retry gpt-5.4 up to 3 additional times before using fallbacks
     fallback_models=[
-        "anthropic/claude-3-haiku",
-        "openai/gpt-3.5-turbo"
+        "anthropic/claude-haiku-4-5",
+        "openai/gpt-5.4-mini"
     ]
 )
 
@@ -828,11 +828,11 @@ response = ChatCompletion.create(
 from onellm import OpenAI
 client = OpenAI()
 response = client.chat.completions.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "Hello world"}],
     fallback_models=[
-        "anthropic/claude-3-opus",
-        "groq/llama3-70b"
+        "anthropic/claude-sonnet-4-6",
+        "groq/openai/gpt-oss-120b"
     ]
 )
 ```
@@ -853,22 +853,22 @@ Models are specified using a provider prefix to clearly identify the source:
   <tr>
     <td>OpenAI</td>
     <td><code>openai/{model}</code></td>
-    <td><code>openai/gpt-4</code></td>
+    <td><code>openai/gpt-5.4</code></td>
   </tr>
   <tr>
     <td>Google</td>
     <td><code>google/{model}</code></td>
-    <td><code>google/gemini-pro</code></td>
+    <td><code>google/gemini-3.6-flash</code></td>
   </tr>
   <tr>
     <td>Anthropic</td>
     <td><code>anthropic/{model}</code></td>
-    <td><code>anthropic/claude-3-opus</code></td>
+    <td><code>anthropic/claude-sonnet-4-6</code></td>
   </tr>
   <tr>
     <td>Groq</td>
     <td><code>groq/{model}</code></td>
-    <td><code>groq/llama3-70b</code></td>
+    <td><code>groq/openai/gpt-oss-120b</code></td>
   </tr>
   <tr>
     <td>Cerebras</td>
@@ -883,7 +883,7 @@ Models are specified using a provider prefix to clearly identify the source:
   <tr>
     <td>Mistral</td>
     <td><code>mistral/{model}</code></td>
-    <td><code>mistral/mistral-large</code></td>
+    <td><code>mistral/mistral-large-latest</code></td>
   </tr>
   <tr>
     <td>Ollama</td>
@@ -898,17 +898,17 @@ Models are specified using a provider prefix to clearly identify the source:
   <tr>
     <td>XAI (Grok)</td>
     <td><code>xai/{model}</code></td>
-    <td><code>xai/grok-beta</code></td>
+    <td><code>xai/grok-4.7</code></td>
   </tr>
   <tr>
     <td>Cohere</td>
     <td><code>cohere/{model}</code></td>
-    <td><code>cohere/command-r-plus</code></td>
+    <td><code>cohere/command-r-plus-08-2024</code></td>
   </tr>
   <tr>
     <td>AWS Bedrock</td>
     <td><code>bedrock/{model}</code></td>
-    <td><code>bedrock/claude-3-5-sonnet</code></td>
+    <td><code>bedrock/global.anthropic.claude-sonnet-4-6</code></td>
   </tr>
 </table>
 
@@ -933,7 +933,7 @@ onellm.anthropic_api_key = "sk-..."  # Anthropic API key
 onellm.config.fallback = {
     "enabled": True,
     "default_chains": {
-        "chat": ["openai/gpt-4", "anthropic/claude-3-opus", "groq/llama3-70b"],
+        "chat": ["openai/gpt-5.4", "anthropic/claude-sonnet-4-6", "groq/openai/gpt-oss-120b"],
         "embedding": ["openai/text-embedding-3-small", "cohere/embed-english"]
     },
     "retry_delay": 1.0,

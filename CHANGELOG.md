@@ -1,6 +1,55 @@
 # CHANGELOG
 
-## Unreleased
+## 0.20261230.0 - Current models for every provider; Realtime speech; gpt-transcribe
+
+**Status**: Development Status :: 5 - Production/Stable
+
+This release replaces the OpenAI models that shut down between January 6 and February 26, 2027. Defaults and some outputs change, so read the "Changed" and "Different" notes below before you update.
+
+### Fixed: tools with GPT-5.6, GPT-6 and newer models
+
+OpenAI's newer models reject function tools on `/v1/chat/completions`, either always or unless reasoning is off. OneLLM now sends these requests to `/v1/responses` and turns the answer back into the usual format, streaming included. Nothing changes in your code.
+
+- This applies to GPT-5.6 and later, and only when you pass `tools`. Other requests, and all other providers, still use Chat Completions.
+- OneLLM sends `store=False`, because the Responses API keeps requests by default. Pass `store=True` to change that.
+- The Responses API needs a limit of at least 16 output tokens, so a lower `max_tokens` is raised to 16. `n` above 1 raises an error.
+
+### Fixed: temperature and similar options with OpenAI models
+
+- `gpt-5.1`, `gpt-5.2` and `gpt-5.4` accept `temperature` while reasoning is off, which is their default. OneLLM used to drop it, and now sends it. **Answers can change** if you already set `temperature` with these models.
+- `top_p`, `frequency_penalty` and `presence_penalty` are now dropped where `temperature` is, because these models reject them too.
+- Gateways such as OpenRouter and Vercel lost `temperature` for every model whose name starts with `openai/`, including `openai/gpt-4o`. Only reasoning models lose it now.
+
+### Fixed: tools with Claude, Gemini, Bedrock and Cohere
+
+These providers have their own format for tools. OneLLM now converts tools, tool calls and tool results in both directions, streaming included, so the OpenAI format works everywhere.
+
+- **Claude and MiniMax**: `tools`, `tool_choice` and `parallel_tool_calls` work.
+- **Gemini and Vertex AI**: Gemini 3 and later need a signature on every tool call. OneLLM returns it in `tool_calls[i]["extra_content"]`. Send the tool calls back unchanged to keep it; without it OneLLM sends the placeholder that Google documents.
+- **Bedrock**: tools go through the Converse API.
+- **Cohere**: messages, tools and streaming now follow the v2 API.
+- **Different output**: `finish_reason` now has the OpenAI values (`stop`, `length`, `tool_calls`) for these providers. Claude returned `end_turn` before, for example.
+
+### Fixed: other problems with Claude, Gemini and Cohere
+
+- **Claude**: `temperature` and `top_p` are dropped for Claude 4.7 and later, which reject them. Claude 4.0 to 4.6 reject the two together, so only `temperature` is sent.
+- **Claude**: the default `max_tokens` is 16000, up from 1000, because thinking counts toward it on Claude 5.
+- **Claude**: every system message is sent. Only the first one was before. Image URLs are sent too.
+- **Gemini, Vertex AI and Cohere**: streaming returned no text, and now works.
+
+### Fixed: images with Mistral, Groq, xAI, DeepSeek, MiniMax, Cohere, Ollama and Azure
+
+OneLLM refused images for current models of these providers, or removed them from the message with only a warning. The images now go to the API, which decides if the model can read them.
+
+- **Different behavior**: a model that cannot read images now returns an error from the provider, instead of an answer that ignores the image.
+
+### Fixed: options that were lost
+
+- **Ollama**: `temperature` and `top_p` had no effect, because they were sent in a place that Ollama does not read. **Answers can change** if you set them.
+- **DeepSeek, Together, GLM and Perplexity**: `max_tokens` keeps its name, because their API reference does not list `max_completion_tokens`.
+- **DeepSeek**: a request with tools fails when an earlier assistant message has no `reasoning_content`. OneLLM turns thinking off for that request, unless you set `thinking` or `reasoning_effort`. Streaming chunks now include `delta.reasoning_content`, so you can keep it.
+- **Azure**: deployments that are named after their model get the same fixes as OpenAI: `max_completion_tokens`, no `temperature` where the model rejects it, and the Responses API for tools with GPT-5.6 and later.
+- **MiniMax**: the key is read from `MINIMAX_API_KEY`. The old name, `MINMAX_API_KEY`, was a typo and still works.
 
 ### Fixed: OpenAI image generation
 
@@ -33,6 +82,32 @@ OpenAI shuts down `gpt-4o` and `gpt-4o-mini` on January 14, 2027, and OneLLM ref
 
 - Only known text-only models (such as `gpt-3.5-turbo` and `gpt-4`) are refused now. All other models go to the API. This also applies to providers that share the OpenAI code, such as OpenRouter and Together.
 - `temperature` is dropped for GPT-6 models, as it already was for GPT-5, because they reject it.
+
+### Changed: OpenAI transcription and translation use gpt-transcribe
+
+OpenAI shuts down `whisper-1`, the `gpt-4o-transcribe` models and `/v1/audio/translations` on February 26, 2027. The default model for `AudioTranscription` and `AudioTranslation` is now `openai/gpt-transcribe`.
+
+- `language="en"` still works. New options: `languages` and `keywords`, both lists. The result has a new `languages` field.
+- **No timestamps or subtitles**: `gpt-transcribe` only returns text. `srt`, `vtt`, `verbose_json` and `timestamp_granularities` now raise an error with the default model, and OpenAI has no replacement. For timestamps, use `groq/whisper-large-v3` with `response_format="verbose_json"`, or name `openai/whisper-1` until the shutdown.
+- **Translation takes two model calls**: `gpt-transcribe` writes the transcript, then `gpt-6-luna` translates it to English. English recordings skip the second call. Pass `translation_model` to use another OpenAI text model.
+- `gpt-transcribe` rejects a file whose extension does not match its content, which Whisper accepted. OneLLM now names the upload after the real format, so raw bytes and `.oga` or `.opus` voice notes work.
+- **Wording can differ**: for example, `gpt-transcribe` may write numbers as words where Whisper wrote digits.
+- If you name `openai/whisper-1` yourself, switch before February 26. OneLLM does not swap the model for you. Azure is unchanged.
+
+### Fixed: lists in audio requests
+
+Lists such as `timestamp_granularities=["word"]` were sent in a form that OpenAI ignored, so word timestamps never came back.
+
+### Fixed: Vertex AI and Bedrock locations, and text completions
+
+- **Vertex AI**: the locations `global`, `us` and `eu` work. Gemini 3.6 Flash runs only there. Set one with `ONELLM_PROVIDERS__VERTEXAI__LOCATION`.
+- **Bedrock**: `ONELLM_PROVIDERS__BEDROCK__REGION` and `ONELLM_PROVIDERS__BEDROCK__PROFILE` were ignored, and now work. `bedrock.json` still wins over them.
+- **OpenAI**: `Completion.create` with `max_tokens` always failed, because OneLLM renamed the option. It works again, for example with `gpt-5.4-mini`.
+
+### Documentation
+
+- The README, docs and examples use models that still exist. Most of the old ones have been shut down by their providers.
+- The setup pages for Azure, Bedrock and Vertex AI now match what the code reads.
 
 ## 0.20261227.0 - Cerebras and Tinker providers; security floors
 

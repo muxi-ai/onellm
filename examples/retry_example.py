@@ -97,9 +97,9 @@ def demonstrate_chat_completion_retries():
         # Make a request with retries but no fallbacks
         # If the first attempt fails, it will retry up to 3 more times with the same model
         response = ChatCompletion.create(
-            model="openai/gpt-4",
+            model="openai/gpt-5.4",
             messages=messages,
-            retries=3,  # Will try gpt-4 up to 3 additional times if the first attempt fails
+            retries=3,  # Will try gpt-5.4 up to 3 additional times if the first attempt fails
         )
         print(f"Response: {response.choices[0].message['content']}")
     except Exception as e:
@@ -110,13 +110,13 @@ def demonstrate_chat_completion_retries():
     print("\nExample 2: Retrying same model 2 times before falling back to alternative models")
     try:
         # Make a request with both retries and fallbacks
-        # First tries gpt-4 up to 3 times (initial + 2 retries)
-        # Then falls back to gpt-3.5-turbo, then claude-3-haiku if needed
+        # First tries gpt-5.4 up to 3 times (initial + 2 retries)
+        # Then falls back to gpt-5.4-mini, then claude-haiku-4-5 if needed
         response = ChatCompletion.create(
-            model="openai/gpt-4",
+            model="openai/gpt-5.4",
             messages=messages,
-            retries=2,  # Will try gpt-4 up to 2 additional times before trying fallbacks
-            fallback_models=["openai/gpt-3.5-turbo", "anthropic/claude-3-haiku"],
+            retries=2,  # Will try gpt-5.4 up to 2 additional times before trying fallbacks
+            fallback_models=["openai/gpt-5.4-mini", "anthropic/claude-haiku-4-5"],
         )
         print(f"Response: {response.choices[0].message['content']}")
     except Exception as e:
@@ -146,7 +146,7 @@ def demonstrate_completion_retries():
         # Make a completion request with retries but no fallbacks
         # If the first attempt fails, it will retry up to 3 more times with the same model
         response = Completion.create(
-            model="openai/gpt-3.5-turbo-instruct",
+            model="openai/gpt-5.4-mini",
             prompt=prompt,
             retries=3,  # Will try the model up to 3 additional times if the first attempt fails
             max_tokens=50,
@@ -160,10 +160,10 @@ def demonstrate_completion_retries():
     print("\nExample 4: Retrying same model 2 times before falling back to alternative models")
     try:
         # Make a completion request with both retries and fallbacks
-        # First tries gpt-3.5-turbo-instruct up to 3 times (initial + 2 retries)
+        # First tries gpt-5.4-mini up to 3 times (initial + 2 retries)
         # Then falls back to text-davinci-003, then claude-instant-1.2 if needed
         response = Completion.create(
-            model="openai/gpt-3.5-turbo-instruct",
+            model="openai/gpt-5.4-mini",
             prompt=prompt,
             retries=2,  # Will try the model up to 2 additional times before trying fallbacks
             fallback_models=["openai/text-davinci-003", "anthropic/claude-instant-1.2"],
@@ -197,13 +197,13 @@ async def demonstrate_async_retries():
     print("Example 5: Using retries with async API")
     try:
         # Make an async request with both retries and fallbacks
-        # First tries gpt-4 up to 3 times (initial + 2 retries)
-        # Then falls back to gpt-3.5-turbo if needed
+        # First tries gpt-5.4 up to 3 times (initial + 2 retries)
+        # Then falls back to gpt-5.4-mini if needed
         response = await ChatCompletion.acreate(
-            model="openai/gpt-4",
+            model="openai/gpt-5.4",
             messages=messages,
-            retries=2,  # Will try gpt-4 up to 2 additional times if the first attempt fails
-            fallback_models=["openai/gpt-3.5-turbo"],
+            retries=2,  # Will try gpt-5.4 up to 2 additional times if the first attempt fails
+            fallback_models=["openai/gpt-5.4-mini"],
         )
         print(f"Response: {response.choices[0].message['content']}")
     except Exception as e:

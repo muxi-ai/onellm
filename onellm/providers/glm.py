@@ -28,6 +28,7 @@ class GLMProvider(OpenAICompatibleProvider):
 
     provider_name = "glm"
     default_api_base = "https://api.z.ai/api/paas/v4"
+    chat_max_tokens_param = "max_tokens"  # The only name in the API reference
 
     # Capability flags (model dependent, defaults informed by provider docs)
     json_mode_support = True

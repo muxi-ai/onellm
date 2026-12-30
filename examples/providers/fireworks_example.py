@@ -20,7 +20,7 @@ def basic_chat_completion():
     print("=== Basic Chat Completion ===")
 
     response = client.chat.completions.create(
-        model="fireworks/accounts/fireworks/models/llama-v3p1-8b-instruct",
+        model="fireworks/accounts/fireworks/models/deepseek-v4p1-flash",
         messages=[
             {"role": "system", "content": "You are a helpful assistant."},
             {"role": "user", "content": "What makes Fireworks AI special for model inference?"},  # noqa: E501
@@ -37,7 +37,7 @@ def streaming_example():
     print("\n=== Streaming Example ===")
 
     stream = client.chat.completions.create(
-        model="fireworks/accounts/fireworks/models/llama-v3p1-8b-instruct",
+        model="fireworks/accounts/fireworks/models/deepseek-v4p1-flash",
         messages=[
             {"role": "user", "content": "Explain the benefits of model optimization in 3 points."},
         ],
@@ -57,9 +57,7 @@ def speed_test_example():
     print("\n=== Speed Test Example ===")
 
     models = [
-        ("fireworks/accounts/fireworks/models/llama-v3p1-8b-instruct", "Llama 3.1 8B"),
-        ("fireworks/accounts/fireworks/models/mixtral-8x7b-instruct", "Mixtral 8x7B"),
-        ("fireworks/accounts/fireworks/models/gemma-7b-it", "Gemma 7B"),
+        ("fireworks/accounts/fireworks/models/deepseek-v4p1-flash", "DeepSeek V4.1 Flash"),
     ]
 
     prompt = "What is 2+2?"
@@ -92,7 +90,7 @@ def json_mode_example():
     print("\n=== JSON Mode Example ===")
 
     response = client.chat.completions.create(
-        model="fireworks/accounts/fireworks/models/llama-v3p1-8b-instruct",
+        model="fireworks/accounts/fireworks/models/deepseek-v4p1-flash",
         messages=[
             {"role": "system", "content": "You are a helpful assistant that outputs JSON."},
             {
@@ -140,7 +138,7 @@ def function_calling_example():
 
     try:
         response = client.chat.completions.create(
-            model="fireworks/accounts/fireworks/models/llama-v3p1-8b-instruct",
+            model="fireworks/accounts/fireworks/models/deepseek-v4p1-flash",
             messages=[
                 {
                     "role": "user",
@@ -167,7 +165,7 @@ def code_generation_example():
     print("\n=== Code Generation Example ===")
 
     response = client.chat.completions.create(
-        model="fireworks/accounts/fireworks/models/llama-v3p1-8b-instruct",
+        model="fireworks/accounts/fireworks/models/deepseek-v4p1-flash",
         messages=[
             {
                 "role": "user",
@@ -202,7 +200,7 @@ def batch_processing_example():
         start_time = time.time()
 
         response = client.chat.completions.create(
-            model="fireworks/accounts/fireworks/models/llama-v3p1-8b-instruct",
+            model="fireworks/accounts/fireworks/models/deepseek-v4p1-flash",
             messages=[{"role": "user", "content": prompt}],
             max_tokens=50,
         )
@@ -231,7 +229,7 @@ def multilingual_example():
 
     for lang, prompt in languages.items():
         response = client.chat.completions.create(
-            model="fireworks/accounts/fireworks/models/llama-v3p1-8b-instruct",
+            model="fireworks/accounts/fireworks/models/deepseek-v4p1-flash",
             messages=[{"role": "user", "content": f"{prompt} (Please respond in {lang})"}],  # noqa: E501
             max_tokens=100,
         )

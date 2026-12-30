@@ -25,7 +25,7 @@ async def basic_chat_example():
 
     try:
         response = await client.chat.completions.create(
-            model="bedrock/claude-3-5-sonnet",
+            model="bedrock/global.anthropic.claude-sonnet-4-6",
             messages=[
                 {"role": "system", "content": "You are a helpful assistant."},
                 {"role": "user", "content": "What are the main benefits of using AWS Bedrock?"},
@@ -47,7 +47,7 @@ async def streaming_example():
 
     try:
         stream = await client.chat.completions.create(
-            model="bedrock/claude-3-haiku",  # Using faster model for streaming
+            model="bedrock/global.anthropic.claude-haiku-4-5-20251001-v1:0",  # Using faster model for streaming
             messages=[{"role": "user", "content": "Write a haiku about cloud computing."}],
             max_tokens=100,
             stream=True,
@@ -107,9 +107,8 @@ async def different_models_example():
     print("\n=== Different Models Example ===")
 
     models = [
-        ("bedrock/claude-3-haiku", "Anthropic Claude 3 Haiku"),
-        ("bedrock/llama3-2-3b", "Meta Llama 3.2 3B"),
-        ("bedrock/mistral-7b", "Mistral 7B"),
+        ("bedrock/global.anthropic.claude-haiku-4-5-20251001-v1:0", "Anthropic Claude Haiku 4.5"),
+        ("bedrock/global.anthropic.claude-sonnet-4-6", "Anthropic Claude Sonnet 4.6"),
         ("bedrock/nova-micro", "Amazon Nova Micro"),
     ]
 
@@ -136,7 +135,7 @@ async def custom_region_example():
     # You can override the region when creating the provider
     try:
         response = await regional_client.chat.completions.create(
-            model="bedrock/claude-3-haiku",
+            model="bedrock/global.anthropic.claude-haiku-4-5-20251001-v1:0",
             messages=[{"role": "user", "content": "What AWS region are you running in?"}],
             max_tokens=100,
             # Provider-specific config can be passed

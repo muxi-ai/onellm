@@ -26,6 +26,8 @@ providers to customize only the necessary parts (API key, base URL, etc.)
 while reusing all the OpenAI implementation logic.
 """
 
+from typing import Any
+
 from ..config import PROVIDER_API_KEY_ENV_MAP, get_provider_config
 from ..errors import AuthenticationError, InvalidRequestError
 from ..types import Message
@@ -124,6 +126,10 @@ class OpenAICompatibleProvider(OpenAIProvider):
             headers.update(self._get_special_headers())
 
         return headers
+
+    def _needs_responses_api(self, model: str, params: dict[str, Any]) -> bool:
+        """Compatible servers offer Chat Completions, whatever the model name."""
+        return False
 
     def _get_special_headers(self) -> dict[str, str]:
         """

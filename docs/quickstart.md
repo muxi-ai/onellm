@@ -32,7 +32,7 @@ client = OpenAI()
 
 # Send a message
 response = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5.4-mini",
     messages=[
         {"role": "user", "content": "Hello, how are you?"}
     ]
@@ -48,7 +48,7 @@ OneLLM supports 18+ providers. Simply change the model name:
 ### OpenAI
 ```python
 response = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5.4-mini",
     messages=[{"role": "user", "content": "Hello!"}]
 )
 ```
@@ -59,7 +59,7 @@ response = client.chat.completions.create(
 os.environ["ANTHROPIC_API_KEY"] = "your-key"
 
 response = client.chat.completions.create(
-    model="anthropic/claude-3-5-sonnet-20241022",
+    model="anthropic/claude-sonnet-4-6",
     messages=[{"role": "user", "content": "Hello!"}]
 )
 ```
@@ -70,7 +70,7 @@ response = client.chat.completions.create(
 os.environ["GOOGLE_API_KEY"] = "your-key"
 
 response = client.chat.completions.create(
-    model="google/gemini-1.5-flash",
+    model="google/gemini-3.6-flash",
     messages=[{"role": "user", "content": "Hello!"}]
 )
 ```
@@ -81,7 +81,7 @@ response = client.chat.completions.create(
 os.environ["GROQ_API_KEY"] = "your-key"
 
 response = client.chat.completions.create(
-    model="groq/llama3-8b-8192",
+    model="groq/openai/gpt-oss-120b",
     messages=[{"role": "user", "content": "Hello!"}]
 )
 ```
@@ -92,7 +92,7 @@ Get responses token by token:
 
 ```python
 stream = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5.4-mini",
     messages=[{"role": "user", "content": "Count to 5"}],
     stream=True
 )
@@ -108,7 +108,7 @@ Add context with system messages:
 
 ```python
 response = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5.4-mini",
     messages=[
         {"role": "system", "content": "You are a helpful coding assistant."},
         {"role": "user", "content": "How do I read a file in Python?"}
@@ -123,14 +123,14 @@ Adjust creativity with temperature:
 ```python
 # More creative (temperature = 1.0)
 creative = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5.4-mini",
     messages=[{"role": "user", "content": "Write a poem"}],
     temperature=1.0
 )
 
 # More focused (temperature = 0.2)
 focused = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5.4-mini",
     messages=[{"role": "user", "content": "What is 2+2?"}],
     temperature=0.2
 )
@@ -142,7 +142,7 @@ Control response length:
 
 ```python
 response = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5.4-mini",
     messages=[{"role": "user", "content": "Explain quantum computing"}],
     max_tokens=100  # Limit response to ~100 tokens
 )
@@ -157,7 +157,7 @@ from onellm.errors import APIError, RateLimitError
 
 try:
     response = client.chat.completions.create(
-        model="openai/gpt-4o-mini",
+        model="openai/gpt-5.4-mini",
         messages=[{"role": "user", "content": "Hello!"}]
     )
 except RateLimitError:
@@ -178,7 +178,7 @@ async def main():
     client = AsyncOpenAI()
 
     response = await client.chat.completions.create(
-        model="openai/gpt-4o-mini",
+        model="openai/gpt-5.4-mini",
         messages=[{"role": "user", "content": "Hello!"}]
     )
 
@@ -199,7 +199,7 @@ messages = [
 ]
 
 response = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5.4-mini",
     messages=messages
 )
 # Output: "Your name is Alice."
@@ -209,7 +209,7 @@ response = client.chat.completions.create(
 
 ```python
 response = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5.4-mini",
     messages=[
         {"role": "system", "content": "Output valid JSON only"},
         {"role": "user", "content": "List 3 colors with hex codes"}
@@ -236,7 +236,7 @@ tools = [{
 }]
 
 response = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5.4-mini",
     messages=[{"role": "user", "content": "What's the weather in Paris?"}],
     tools=tools
 )

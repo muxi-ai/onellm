@@ -111,7 +111,7 @@ def demonstrate_json_mode_with_openai():
 
     # Make the API call with JSON mode enabled
     response = onellm.ChatCompletion.create(
-        model="openai/gpt-4o",
+        model="openai/gpt-5.4",
         messages=[
             {"role": "system", "content": "You are a helpful assistant."},
             {"role": "user", "content": "Generate a list of 3 todo items as JSON"},
@@ -153,7 +153,7 @@ def demonstrate_json_mode_with_other_provider_commented():
 
     try:
         response = onellm.ChatCompletion.create(
-            model="anthropic/claude-3-opus",  # Use the appropriate model for your provider
+            model="anthropic/claude-sonnet-4-6",  # Use the appropriate model for your provider
             messages=[
                 {"role": "system", "content": "You are a helpful assistant."},
                 {"role": "user", "content": "Generate a list of 3 todo items as JSON"}
@@ -193,13 +193,13 @@ def demonstrate_json_mode_with_fallbacks():
 
     # Make API call with primary model and fallback options
     response = onellm.ChatCompletion.create(
-        model="openai/gpt-4o",  # Primary model
+        model="openai/gpt-5.4",  # Primary model
         messages=[
             {"role": "system", "content": "You are a helpful assistant."},
             {"role": "user", "content": "Generate a list of 3 todo items as JSON"},
         ],
         response_format={"type": "json_object"},
-        fallback_models=["openai/gpt-3.5-turbo"],  # Model to use if primary fails
+        fallback_models=["openai/gpt-5.4-mini"],  # Model to use if primary fails
     )
 
     # Print the response (could be from primary or fallback model)

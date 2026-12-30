@@ -22,7 +22,7 @@ def basic_chat_completion():
     start_time = time.time()
 
     response = client.chat.completions.create(
-        model="groq/llama3-70b-8192",
+        model="groq/openai/gpt-oss-120b",
         messages=[
             {"role": "system", "content": "You are a helpful assistant."},
             {
@@ -46,7 +46,7 @@ def streaming_example():
     print("\n=== Streaming Example ===")
 
     stream = client.chat.completions.create(
-        model="groq/llama3-8b-8192",
+        model="groq/openai/gpt-oss-120b",
         messages=[
             {
                 "role": "user",
@@ -75,7 +75,7 @@ def json_mode_example():
     print("\n=== JSON Mode Example ===")
 
     response = client.chat.completions.create(
-        model="groq/mixtral-8x7b-32768",
+        model="groq/openai/gpt-oss-120b",
         messages=[
             {"role": "system", "content": "You are a helpful assistant that outputs JSON."},
             {
@@ -95,10 +95,8 @@ def different_models_comparison():
     print("\n=== Model Comparison ===")
 
     models = [
-        ("groq/llama3-8b-8192", "Llama 3 8B (fastest)"),
-        ("groq/llama3-70b-8192", "Llama 3 70B (more capable)"),
-        ("groq/mixtral-8x7b-32768", "Mixtral 8x7B (32K context)"),
-        ("groq/gemma-7b-it", "Gemma 7B"),
+        ("groq/openai/gpt-oss-120b", "GPT-OSS 120B"),
+        ("groq/qwen/qwen3.8-27b", "Qwen 3.8 27B (vision)"),
     ]
 
     prompt = "Explain in one sentence what makes Groq's LPU technology special."
@@ -146,7 +144,7 @@ def tool_use_example():
     ]
 
     response = client.chat.completions.create(
-        model="groq/llama3-70b-8192",
+        model="groq/openai/gpt-oss-120b",
         messages=[
             {"role": "user", "content": "If I travel 150 kilometers in 2 hours, what's my speed?"}
         ],
@@ -179,7 +177,7 @@ def performance_benchmark():
         start_time = time.time()
 
         response = client.chat.completions.create(
-            model="groq/llama3-8b-8192",
+            model="groq/openai/gpt-oss-120b",
             messages=[{"role": "user", "content": prompt}],
             max_tokens=100,
         )

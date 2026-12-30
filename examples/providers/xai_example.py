@@ -19,7 +19,7 @@ def basic_chat_completion():
     print("=== Basic Chat Completion ===")
 
     response = client.chat.completions.create(
-        model="xai/grok-2-latest",
+        model="xai/grok-4.7",
         messages=[
             {"role": "system", "content": "You are Grok, a helpful AI assistant."},
             {"role": "user", "content": "What makes Grok unique compared to other AI models?"},
@@ -36,7 +36,7 @@ def streaming_example():
     print("\n=== Streaming Example ===")
 
     stream = client.chat.completions.create(
-        model="xai/grok-2-latest",
+        model="xai/grok-4.7",
         messages=[{"role": "user", "content": "Tell me a joke about artificial intelligence."}],
         stream=True,
         max_tokens=150,
@@ -75,7 +75,7 @@ def long_context_example():
     )  # Repeat to make it longer
 
     response = client.chat.completions.create(
-        model="xai/grok-2-latest",
+        model="xai/grok-4.7",
         messages=[
             {
                 "role": "user",
@@ -93,7 +93,7 @@ def reasoning_example():
     print("\n=== Reasoning Example ===")
 
     response = client.chat.completions.create(
-        model="xai/grok-2-latest",
+        model="xai/grok-4.7",
         messages=[
             {
                 "role": "user",
@@ -114,7 +114,7 @@ def creative_writing_example():
     print("\n=== Creative Writing Example ===")
 
     response = client.chat.completions.create(
-        model="xai/grok-2-latest",
+        model="xai/grok-4.7",
         messages=[
             {"role": "system", "content": "You are a creative writer with a unique perspective."},
             {
@@ -135,7 +135,7 @@ def code_generation_example():
     print("\n=== Code Generation Example ===")
 
     response = client.chat.completions.create(
-        model="xai/grok-2-latest",
+        model="xai/grok-4.7",
         messages=[
             {
                 "role": "user",
@@ -165,7 +165,7 @@ def analysis_example():
     """
 
     response = client.chat.completions.create(
-        model="xai/grok-2-latest",
+        model="xai/grok-4.7",
         messages=[
             {
                 "role": "user",
@@ -185,9 +185,7 @@ def different_grok_models():
     print("\n=== Grok Models ===")
 
     models = [
-        ("xai/grok-2-latest", "Grok 2 Latest"),
-        ("xai/grok-2", "Grok 2"),
-        ("xai/grok-1", "Grok 1 (if available)"),
+        ("xai/grok-4.7", "Grok 4.7"),
     ]
 
     prompt = "What is the meaning of life in exactly one sentence?"

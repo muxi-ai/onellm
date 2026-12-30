@@ -20,7 +20,7 @@ def basic_chat_completion():
     print("=== Basic Chat Completion ===")
 
     response = client.chat.completions.create(
-        model="together/meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
+        model="together/deepseek-ai/DeepSeek-V4.1-Flash",
         messages=[
             {"role": "system", "content": "You are a helpful assistant."},
             {
@@ -40,7 +40,7 @@ def streaming_example():
     print("\n=== Streaming Example ===")
 
     stream = client.chat.completions.create(
-        model="together/meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
+        model="together/deepseek-ai/DeepSeek-V4.1-Flash",
         messages=[{"role": "user", "content": "Write a short poem about open-source AI."}],
         stream=True,
         max_tokens=150,
@@ -58,8 +58,8 @@ def performance_comparison():
     print("\n=== Performance Comparison ===")
 
     models = [
-        ("together/meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo", "Llama 3.1 8B Turbo"),
-        ("together/meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo", "Llama 3.1 70B Turbo"),
+        ("together/deepseek-ai/DeepSeek-V4.1-Flash", "Llama 3.1 8B Turbo"),
+        ("together/deepseek-ai/DeepSeek-V4.1-Flash", "Llama 3.1 70B Turbo"),
         ("together/mistralai/Mixtral-8x7B-Instruct-v0.1", "Mixtral 8x7B"),
         ("together/togethercomputer/Llama-3-8b-chat-hf-int4", "Llama 3 8B INT4 (quantized)"),
     ]
@@ -91,7 +91,7 @@ def json_mode_example():
     print("\n=== JSON Mode Example ===")
 
     response = client.chat.completions.create(
-        model="together/meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
+        model="together/deepseek-ai/DeepSeek-V4.1-Flash",
         messages=[
             {"role": "system", "content": "You are a helpful assistant that outputs JSON."},
             {
@@ -134,7 +134,7 @@ def function_calling_example():
 
     try:
         response = client.chat.completions.create(
-            model="together/meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo",
+            model="together/deepseek-ai/DeepSeek-V4.1-Flash",
             messages=[{"role": "user", "content": "How many parameters does Llama 3 70B have?"}],
             tools=tools,
             tool_choice="auto",
@@ -158,7 +158,7 @@ def code_generation_example():
     # Try specialized code models if available
     code_models = [
         "together/codellama/CodeLlama-70b-Instruct-hf",
-        "together/meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
+        "together/deepseek-ai/DeepSeek-V4.1-Flash",
     ]
 
     for model in code_models:
@@ -217,7 +217,7 @@ def quantized_model_example():
     print("\n=== Quantized Model Example ===")
 
     models = [
-        ("together/meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo", "Full precision"),
+        ("together/deepseek-ai/DeepSeek-V4.1-Flash", "Full precision"),
         ("together/togethercomputer/Llama-3-8b-chat-hf-int4", "INT4 quantized"),
         ("together/togethercomputer/Llama-3-8b-chat-hf-int8", "INT8 quantized"),
     ]

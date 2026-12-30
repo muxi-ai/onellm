@@ -133,7 +133,7 @@ def main():
     # Call OpenAI with vision capabilities
     # We specify a vision-capable model and our messages containing the image
     response = ChatCompletion.create(
-        model="openai/gpt-4-vision-preview",  # Use a vision-capable model
+        model="openai/gpt-5.4",  # Use a vision-capable model
         messages=messages,
         max_tokens=300,  # Limit the response length
     )
@@ -157,7 +157,7 @@ def main():
     # Send the follow-up question to the same model
     # The model will remember the context of the previous messages, including the image
     follow_up_response = ChatCompletion.create(
-        model="openai/gpt-4-vision-preview",
+        model="openai/gpt-5.4",
         messages=follow_up_messages,
         max_tokens=100,  # Shorter response for the follow-up
     )

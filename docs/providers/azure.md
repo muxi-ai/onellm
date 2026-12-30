@@ -26,16 +26,16 @@ The Azure provider requires a configuration file (`azure.json`) that contains yo
     "region": "uksouth",
     "endpoint": "https://your-resource.openai.azure.com/",
     "deployment": {
-        "gpt-4o-mini": {
+        "gpt-5.4-mini": {
             "endpoint": "https://your-resource.openai.azure.com/",
-            "model_name": "gpt-4o-mini",
-            "deployment": "gpt-4o-mini-deployment",
+            "model_name": "gpt-5.4-mini",
+            "deployment": "gpt-5.4-mini-deployment",
             "subscription_key": "deployment-specific-key",
             "api_version": "2024-12-01-preview"
         },
-        "o4-mini": {
+        "gpt-5.4-mini": {
             "endpoint": "https://another-resource.openai.azure.com/",
-            "model_name": "o4-mini",
+            "model_name": "gpt-5.4-mini",
             "deployment": "o4-mini-deployment",
             "subscription_key": "another-deployment-key",
             "api_version": "2024-12-01-preview"
@@ -65,7 +65,7 @@ client = Client()
 
 # Use Azure OpenAI with the azure/ prefix
 response = await client.chat.completions.create(
-    model="azure/gpt-4o-mini",
+    model="azure/gpt-5.4-mini",
     messages=[
         {"role": "user", "content": "Hello, Azure!"}
     ]
@@ -83,7 +83,7 @@ azure = get_provider("azure", azure_config_path="/path/to/azure.json")
 # Use the provider directly
 response = await azure.create_chat_completion(
     messages=[{"role": "user", "content": "Hello!"}],
-    model="gpt-4o-mini"
+    model="gpt-5.4-mini"
 )
 ```
 
@@ -106,29 +106,26 @@ The Azure provider supports all features available in Azure OpenAI Service:
 - JSON mode (for supported models)
 
 ### Vision Models
-- GPT-4 Vision models (gpt-4v, gpt-4o)
+- All deployed models that accept images
 - Image input in chat messages
 
 ### Audio
-- Whisper models for transcription and translation
+- Transcription models
 - Text-to-speech with various voices
 
 ### Image Generation
-- DALL-E 2 and DALL-E 3 models
+- GPT Image models
 - Various image sizes and quality settings
 
 ### Embeddings
-- Text embedding models (text-embedding-ada-002, etc.)
+- Text embedding models (text-embedding-3-small, etc.)
 
 ## Model Naming
 
 When using Azure OpenAI through OneLLM, prefix your model names with `azure/`:
 
-- `azure/gpt-4o-mini`
-- `azure/gpt-4-turbo`
-- `azure/o4-mini`
-- `azure/whisper-1`
-- `azure/dall-e-3`
+- `azure/gpt-5.4`
+- `azure/gpt-5.4-mini`
 
 The model name after the prefix should match either:
 1. A deployment name defined in your `azure.json` configuration
@@ -145,13 +142,13 @@ The Azure provider supports using multiple deployments with different configurat
     "deployment": {
         "fast-model": {
             "endpoint": "https://eastus-resource.openai.azure.com/",
-            "deployment": "gpt-35-turbo",
+            "deployment": "gpt-5.4-mini",
             "subscription_key": "eastus-key",
             "api_version": "2024-12-01-preview"
         },
         "powerful-model": {
             "endpoint": "https://westus-resource.openai.azure.com/",
-            "deployment": "gpt-4-turbo",
+            "deployment": "gpt-5.4",
             "subscription_key": "westus-key",
             "api_version": "2024-12-01-preview"
         }

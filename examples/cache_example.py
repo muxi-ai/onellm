@@ -23,7 +23,7 @@ def main():
     onellm.init_cache()
     print("✅ Cache initialized with multilingual support\n")
 
-    model = "openai/gpt-4"
+    model = "openai/gpt-5.4"
 
     # First query - cache miss, makes API call
     print("1. First query (cache miss, API call):")

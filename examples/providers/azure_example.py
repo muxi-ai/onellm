@@ -15,12 +15,12 @@ async def main():
     # Or you can specify a custom path via AZURE_OPENAI_CONFIG_PATH environment variable
     client = Client()
 
-    # Example 1: Chat completion with o4-mini
-    print("Example 1: Chat completion with o4-mini")
+    # Example 1: Chat completion with gpt-5.4-mini
+    print("Example 1: Chat completion with gpt-5.4-mini")
     print("-" * 50)
 
     response = await client.chat.completions.create(
-        model="azure/o4-mini",
+        model="azure/gpt-5.4-mini",
         messages=[
             {"role": "system", "content": "You are a helpful assistant."},
             {"role": "user", "content": "What is the capital of France?"},
@@ -34,12 +34,12 @@ async def main():
     print(f"Usage: {response.usage}")
     print()
 
-    # Example 2: Chat completion with gpt-4o-mini
-    print("Example 2: Chat completion with gpt-4o-mini")
+    # Example 2: Chat completion with gpt-5.4-mini
+    print("Example 2: Chat completion with gpt-5.4-mini")
     print("-" * 50)
 
     response = await client.chat.completions.create(
-        model="azure/gpt-4o-mini",
+        model="azure/gpt-5.4-mini",
         messages=[{"role": "user", "content": "Write a haiku about Azure cloud computing."}],
         temperature=0.9,
     )
@@ -52,7 +52,7 @@ async def main():
     print("-" * 50)
 
     stream = await client.chat.completions.create(
-        model="azure/gpt-4o-mini",
+        model="azure/gpt-5.4-mini",
         messages=[{"role": "user", "content": "Count from 1 to 5 slowly."}],
         stream=True,
     )
@@ -75,7 +75,7 @@ async def main():
     # Use the provider directly
     response = await azure_provider.create_chat_completion(
         messages=[{"role": "user", "content": "What are the benefits of Azure OpenAI?"}],
-        model="gpt-4o-mini",
+        model="gpt-5.4-mini",
         temperature=0.5,
         max_tokens=150,
     )

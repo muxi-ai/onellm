@@ -121,8 +121,8 @@ async def demonstrate_chat_completion_fallback():
             model="openai/non-existent-model",  # This will fail
             messages=messages,
             fallback_models=[
-                "openai/gpt-3.5-turbo",  # This should work
-                "anthropic/claude-3-haiku",  # Backup if the first fallback also fails
+                "openai/gpt-5.4-mini",  # This should work
+                "anthropic/claude-haiku-4-5",  # Backup if the first fallback also fails
             ],
             fallback_config={"log_fallbacks": True},  # Enable logging of fallback events
         )
@@ -142,7 +142,7 @@ async def demonstrate_chat_completion_fallback():
             fallback_models=[
                 "openai/non-existent-model-2",  # This will also fail
                 # This would work but won't be tried due to max_fallbacks=1:
-                "openai/gpt-3.5-turbo",
+                "openai/gpt-5.4-mini",
             ],
             fallback_config={
                 "max_fallbacks": 1,  # Only try the first fallback
@@ -172,7 +172,7 @@ async def demonstrate_completion_fallback():
         response = await Completion.acreate(
             model="openai/non-existent-model",  # This will fail
             prompt=prompt,
-            fallback_models=["openai/gpt-3.5-turbo-instruct"],  # This should work
+            fallback_models=["openai/gpt-5.4-mini"],  # This should work
             fallback_config={
                 "log_fallbacks": True,
                 "retriable_errors": [RateLimitError],  # Only retry on rate limit errors
@@ -201,7 +201,7 @@ async def demonstrate_embedding_fallback():
         response = await Embedding.acreate(
             model="openai/non-existent-embedding-model",  # This will fail
             input=texts,
-            fallback_models=["openai/text-embedding-ada-002"],  # This should work
+            fallback_models=["openai/text-embedding-3-large"],  # This should work
             fallback_config={"log_fallbacks": True},  # Enable logging of fallback events
         )
 
@@ -249,7 +249,7 @@ async def demonstrate_fallback_callback():
         response = await ChatCompletion.acreate(
             model="openai/non-existent-model",  # This will fail
             messages=messages,
-            fallback_models=["openai/gpt-3.5-turbo"],  # This should work
+            fallback_models=["openai/gpt-5.4-mini"],  # This should work
             fallback_config={
                 "log_fallbacks": True,
                 "fallback_callback": custom_fallback_callback,  # Register our custom callback
@@ -280,7 +280,7 @@ async def demonstrate_streaming_fallback():
             model="openai/non-existent-model",  # This will fail
             messages=messages,
             stream=True,  # Important: Enable streaming
-            fallback_models=["openai/gpt-3.5-turbo"],  # This should work
+            fallback_models=["openai/gpt-5.4-mini"],  # This should work
             fallback_config={"log_fallbacks": True},  # Enable logging of fallback events
         )
 

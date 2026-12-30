@@ -71,6 +71,20 @@ def parse_model_name(model: str) -> tuple[str, str]:
         )
 
 
+def parse_tool_arguments(arguments: Any) -> dict[str, Any]:
+    """
+    Parse the JSON arguments of a tool call for APIs that take an object.
+
+    Models sometimes write invalid JSON. The call is already in the history by
+    then, so an empty object is better than failing every later request.
+    """
+    try:
+        parsed = json.loads(arguments) if isinstance(arguments, str) else arguments
+    except ValueError:
+        return {}
+    return parsed if isinstance(parsed, dict) else {}
+
+
 class Provider(ABC):
     """
     Base class for all LLM providers.

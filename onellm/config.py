@@ -211,7 +211,8 @@ ENV_PREFIX = "ONELLM_"  # Prefix for OneLLM specific environment variables
 PROVIDER_API_KEY_ENV_MAP = {
     "openai": "OPENAI_API_KEY",
     "anthropic": "ANTHROPIC_API_KEY",
-    "minimax": "MINMAX_API_KEY",
+    # MINMAX_API_KEY was a typo in earlier releases; it still works.
+    "minimax": ("MINIMAX_API_KEY", "MINMAX_API_KEY"),
     "mistral": "MISTRAL_API_KEY",
     "groq": "GROQ_API_KEY",
     "glm": ("GLM_API_KEY", "ZAI_API_KEY"),

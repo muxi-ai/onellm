@@ -19,7 +19,7 @@ def basic_chat_completion():
     print("=== Basic Chat Completion ===")
 
     response = client.chat.completions.create(
-        model="vercel/openai/gpt-4o-mini",
+        model="vercel/openai/gpt-5.4-mini",
         messages=[
             {"role": "system", "content": "You are a helpful assistant."},
             {"role": "user", "content": "What is Vercel AI Gateway and why is it useful?"},
@@ -36,7 +36,7 @@ def streaming_example():
     print("\n=== Streaming Example ===")
 
     stream = client.chat.completions.create(
-        model="vercel/openai/gpt-4o-mini",
+        model="vercel/openai/gpt-5.4-mini",
         messages=[{"role": "user", "content": "Write a haiku about cloud computing."}],
         stream=True,
         max_tokens=100,
@@ -55,9 +55,9 @@ def model_variety_example():
 
     # Different models available through Vercel AI Gateway
     models = [
-        ("vercel/openai/gpt-4o-mini", "GPT-4o Mini"),
+        ("vercel/openai/gpt-5.4-mini", "GPT-5.4 mini"),
         ("vercel/anthropic/claude-sonnet-4", "Claude Sonnet 4"),
-        ("vercel/google/gemini-2.0-flash-exp", "Gemini 2.0 Flash"),
+        ("vercel/google/gemini-3.6-flash", "Gemini 3.6 Flash"),
         ("vercel/meta/llama-3.3-70b-instruct", "Llama 3.3 70B"),
     ]
 
@@ -83,9 +83,9 @@ def multi_provider_example():
     print("Access models from OpenAI, Anthropic, Google, and more!")
 
     providers_and_models = [
-        ("vercel/openai/gpt-4o-mini", "OpenAI"),
+        ("vercel/openai/gpt-5.4-mini", "OpenAI"),
         ("vercel/anthropic/claude-sonnet-4", "Anthropic"),
-        ("vercel/google/gemini-2.0-flash-exp", "Google"),
+        ("vercel/google/gemini-3.6-flash", "Google"),
     ]
 
     for model_id, provider_name in providers_and_models:
@@ -110,7 +110,7 @@ def json_mode_example():
     print("\n=== JSON Mode Example ===")
 
     response = client.chat.completions.create(
-        model="vercel/openai/gpt-4o-mini",
+        model="vercel/openai/gpt-5.4-mini",
         messages=[
             {"role": "system", "content": "You are a helpful assistant that outputs JSON."},
             {
@@ -157,7 +157,7 @@ def multi_language_example():
 
     for lang, text in languages:
         response = client.chat.completions.create(
-            model="vercel/openai/gpt-4o-mini",
+            model="vercel/openai/gpt-5.4-mini",
             messages=[
                 {
                     "role": "user",
@@ -177,7 +177,7 @@ def vision_example():
 
     try:
         response = client.chat.completions.create(
-            model="vercel/google/gemini-2.0-flash-exp",
+            model="vercel/google/gemini-3.6-flash",
             messages=[
                 {
                     "role": "user",

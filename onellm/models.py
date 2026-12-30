@@ -80,6 +80,8 @@ class ChoiceDelta:
         function_call: Details of a function call if present
         tool_calls: List of tool calls if present
         finish_reason: Reason why the response finished (e.g., 'stop', 'length')
+        reasoning_content: The model's reasoning, from providers that return it
+            (e.g., DeepSeek and Moonshot)
     """
 
     content: str | None = None
@@ -87,6 +89,7 @@ class ChoiceDelta:
     function_call: dict[str, Any] | None = None
     tool_calls: list[dict[str, Any]] | None = None
     finish_reason: str | None = None
+    reasoning_content: str | None = None
 
     def __post_init__(self):
         """Clean Unicode artifacts from content after initialization."""

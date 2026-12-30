@@ -92,11 +92,11 @@ from onellm import ChatCompletion
 
 # Fallback chain: try each model in order
 response = ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "Hello!"}],
     fallback_models=[
-        "anthropic/claude-3-opus",
-        "google/gemini-pro"
+        "anthropic/claude-sonnet-4-6",
+        "google/gemini-3.6-flash"
     ]
 )
 ```
@@ -110,11 +110,11 @@ from onellm import ChatCompletion
 
 # Production-ready fallback strategy
 response = ChatCompletion.create(
-    model="openai/gpt-4-turbo",  # Primary model
+    model="openai/gpt-5.4",  # Primary model
     messages=[{"role": "user", "content": "Analyze this data..."}],
     fallback_models=[
-        "anthropic/claude-3-opus",   # Fallback 1: Different provider
-        "openai/gpt-3.5-turbo",     # Fallback 2: Same provider, cheaper
+        "anthropic/claude-sonnet-4-6",   # Fallback 1: Different provider
+        "openai/gpt-5.4-mini",     # Fallback 2: Same provider, cheaper
         "ollama/llama2"             # Fallback 3: Local model
     ]
 )
@@ -141,16 +141,16 @@ logging.basicConfig(level=logging.INFO)
 
 # OneLLM logs fallback attempts
 response = ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "Hello!"}],
-    fallback_models=["anthropic/claude-3-opus"]
+    fallback_models=["anthropic/claude-sonnet-4-6"]
 )
 
 # Logs will show:
-# INFO: Attempting openai/gpt-4...
-# WARNING: openai/gpt-4 failed: Rate limit exceeded
-# INFO: Falling back to anthropic/claude-3-opus...
-# INFO: Successfully used anthropic/claude-3-opus
+# INFO: Attempting openai/gpt-5.4...
+# WARNING: openai/gpt-5.4 failed: Rate limit exceeded
+# INFO: Falling back to anthropic/claude-sonnet-4-6...
+# INFO: Successfully used anthropic/claude-sonnet-4-6
 ```
 
 ## Retry Configuration
@@ -166,10 +166,10 @@ from onellm import ChatCompletion
 
 # Configure retries per request
 response = ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "Hello!"}],
     retries=3,  # Will try the same model up to 3 additional times if it fails
-    fallback_models=["anthropic/claude-3-haiku", "openai/gpt-3.5-turbo"]
+    fallback_models=["anthropic/claude-haiku-4-5", "openai/gpt-5.4-mini"]
 )
 ```
 
@@ -210,7 +210,7 @@ def custom_retry(func, max_attempts=3):
 # Use with custom logic
 response = custom_retry(
     lambda: ChatCompletion.create(
-        model="openai/gpt-4",
+        model="openai/gpt-5.4",
         messages=[{"role": "user", "content": "Hello!"}]
     )
 )
@@ -237,7 +237,7 @@ config:
 ---
 flowchart TD
     START(["Client Request"]) --> REQUEST["Chat/Completion Request"]
-    REQUEST --> PRIMARY["Primary Model<br>e.g., openai/gpt-4"]
+    REQUEST --> PRIMARY["Primary Model<br>e.g., openai/gpt-5.4"]
 
     PRIMARY --> API_CHECK{"API<br>Available?"}
     API_CHECK -->|Yes| MODEL_CHECK{"Model<br>Available?"}
@@ -254,7 +254,7 @@ flowchart TD
 
     RETRY_DECISION -->|No| FALLBACK_CHECK{"Fallbacks<br>Available?"}
 
-    FALLBACK_CHECK -->|Yes| FALLBACK_MODEL["Next Fallback Model<br>e.g., anthropic/claude-3-haiku"]
+    FALLBACK_CHECK -->|Yes| FALLBACK_MODEL["Next Fallback Model<br>e.g., anthropic/claude-haiku-4-5"]
     FALLBACK_MODEL --> FALLBACK_TRY["Try Fallback"]
     FALLBACK_TRY --> FALLBACK_API_CHECK{"API<br>Available?"}
 
@@ -323,9 +323,9 @@ Combine streaming with fallback for resilient real-time responses:
 from onellm import ChatCompletion
 
 stream = ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "Write a story..."}],
-    fallback_models=["anthropic/claude-3-opus"],
+    fallback_models=["anthropic/claude-sonnet-4-6"],
     stream=True
 )
 
@@ -352,7 +352,7 @@ os.environ["ONELLM_TIMEOUT"] = "60"  # 60 seconds
 
 # Make request with configured timeout
 response = ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=[{"role": "user", "content": "Hello!"}]
 )
 ```
@@ -370,9 +370,9 @@ async def process_many():
     tasks = []
     for i in range(10):
         task = ChatCompletion.acreate(
-            model="openai/gpt-3.5-turbo",
+            model="openai/gpt-5.4-mini",
             messages=[{"role": "user", "content": f"Request {i}"}],
-            fallback_models=["anthropic/claude-3-haiku"]
+            fallback_models=["anthropic/claude-haiku-4-5"]
         )
         tasks.append(task)
 
@@ -393,7 +393,7 @@ from onellm import ChatCompletion
 import json
 
 response = ChatCompletion.create(
-    model="openai/gpt-4o",
+    model="openai/gpt-5.4",
     messages=[
         {"role": "user", "content": "List the top 3 programming languages with their key features"}
     ],
@@ -452,15 +452,15 @@ os.environ["LLAMA_CPP_MODEL_PATH"] = "/path/to/model.gguf"
 ```python
 # Bad: Single point of failure
 response = ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=messages
 )
 
 # Good: Multiple fallback options
 response = ChatCompletion.create(
-    model="openai/gpt-4",
+    model="openai/gpt-5.4",
     messages=messages,
-    fallback_models=["anthropic/claude-3-opus", "openai/gpt-3.5-turbo"]
+    fallback_models=["anthropic/claude-sonnet-4-6", "openai/gpt-5.4-mini"]
 )
 ```
 
@@ -473,7 +473,7 @@ os.environ["ONELLM_TIMEOUT"] = "30"  # 30 seconds
 
 # Make requests with configured timeout
 response = ChatCompletion.create(
-    model="openai/gpt-3.5-turbo",
+    model="openai/gpt-5.4-mini",
     messages=messages
 )
 ```
@@ -495,8 +495,8 @@ logger = logging.getLogger("onellm")
 dev_model = "ollama/llama2"
 
 # Production: Use cloud providers with fallbacks
-prod_model = "openai/gpt-4"
-prod_fallbacks = ["anthropic/claude-3-opus", "openai/gpt-3.5-turbo"]
+prod_model = "openai/gpt-5.4"
+prod_fallbacks = ["anthropic/claude-sonnet-4-6", "openai/gpt-5.4-mini"]
 ```
 
 ### 5. **Handle Errors Gracefully**
@@ -506,9 +506,9 @@ from onellm.errors import OneLLMError
 
 try:
     response = ChatCompletion.create(
-        model="openai/gpt-4",
+        model="openai/gpt-5.4",
         messages=messages,
-        fallback_models=["anthropic/claude-3-opus"]
+        fallback_models=["anthropic/claude-sonnet-4-6"]
     )
 except OneLLMError as e:
     # Handle OneLLM-specific errors
