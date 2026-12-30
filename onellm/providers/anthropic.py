@@ -85,6 +85,17 @@ def _model_version(model: str) -> tuple[int, int] | None:
     return (int(match[1]), int(match[2] or 0)) if match else None
 
 
+def sampling_params(model: str, params: dict[str, Any]) -> dict[str, Any]:
+    """Return the sampling options from ``params`` that the Claude model accepts."""
+    version = _model_version(model)
+    if (version and version >= (4, 7)) or "claude-mythos" in model:
+        return {}  # Rejected, except for the default values
+    names = ["temperature", "top_p"]
+    if version and version >= (4, 0) and params.get("temperature") is not None:
+        names.remove("top_p")  # Claude 4 models reject the two together
+    return {name: params[name] for name in names if params.get(name) is not None}
+
+
 def _convert_tool_choice(tool_choice: Any) -> dict[str, Any] | None:
     if isinstance(tool_choice, dict):
         if tool_choice.get("type") == "function":
@@ -601,17 +612,6 @@ class AnthropicProvider(Provider):
 
         return normalized
 
-    @staticmethod
-    def _sampling_params(model: str, params: dict[str, Any]) -> dict[str, Any]:
-        """Return the sampling options that the model accepts."""
-        version = _model_version(model)
-        if (version and version >= (4, 7)) or "claude-mythos" in model:
-            return {}  # Rejected, except for the default values
-        names = ["temperature", "top_p"]
-        if version and version >= (4, 0) and params.get("temperature") is not None:
-            names.remove("top_p")  # Claude 4 models reject the two together
-        return {name: params[name] for name in names if params.get(name) is not None}
-
     async def create_chat_completion(
         self, messages: list[Message], model: str, stream: bool = False, **kwargs
     ) -> ChatCompletionResponse | AsyncGenerator[ChatCompletionChunk, None]:
@@ -643,7 +643,7 @@ class AnthropicProvider(Provider):
         if system_message:
             data["system"] = system_message
 
-        data.update(self._sampling_params(model, kwargs))
+        data.update(sampling_params(model, kwargs))
 
         if kwargs.get("stop"):
             data["stop_sequences"] = (

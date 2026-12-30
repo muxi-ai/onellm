@@ -7,6 +7,8 @@ import pytest
 from onellm.errors import APIError
 from onellm.providers import _gemini
 from onellm.providers.anthropic import AnthropicProvider
+from onellm.providers.bedrock import BedrockProvider
+from onellm.providers.cohere import CohereProvider
 from onellm.providers.google import GoogleProvider
 from tests.unit.providers._httpx_mocks import MockHttpxResponse, patch_get_session_safe
 
@@ -302,3 +304,160 @@ class TestGemini:
         usage = {"promptTokenCount": 10, "candidatesTokenCount": 5, "thoughtsTokenCount": 7}
         result = _gemini.convert_response({"usageMetadata": usage}, "m", "gemini")
         assert result.usage["completion_tokens"] == 12
+
+
+class TestCohere:
+    provider = CohereProvider(api_key="test")
+
+    @pytest.mark.asyncio
+    async def test_round_trip(self):
+        tool_calls = [call("t1", "weather", '{"city":"Paris"}')]
+        response = {
+            "id": "c1",
+            "message": {"role": "assistant", "tool_plan": "I will check", "tool_calls": tool_calls},
+            "finish_reason": "TOOL_CALL",
+        }
+        result, request = await chat(
+            self.provider, "command-a", response, tools=TOOLS, tool_choice="required"
+        )
+        data = request["json"]
+        assert "system" not in data
+        assert [message["role"] for message in data["messages"]] == [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+            "tool",
+            "system",
+        ]
+        assert data["messages"][2] == {
+            "role": "assistant",
+            "tool_calls": HISTORY[2]["tool_calls"],
+        }
+        assert data["messages"][3] == {
+            "role": "tool",
+            "tool_call_id": "a",
+            "content": '{"temp": 22}',
+        }
+        assert data["tools"][0] == TOOLS[0]
+        assert data["tool_choice"] == "REQUIRED"
+
+        choice = result.choices[0]
+        assert choice.finish_reason == "tool_calls"
+        assert choice.message["content"] == "I will check"
+        assert choice.message["tool_calls"] == tool_calls
+
+    @pytest.mark.asyncio
+    async def test_stream(self):
+        def event(kind, message, index=0):
+            return {"type": kind, "index": index, "delta": {"message": message}}
+
+        start = {"id": "t1", "type": "function", "function": {"name": "weather", "arguments": ""}}
+        events = [
+            event("content-delta", {"content": {"text": "Checking"}}),
+            event("tool-call-start", {"tool_calls": start}),
+            event("tool-call-delta", {"tool_calls": {"function": {"arguments": '{"city":'}}}),
+            event("tool-call-delta", {"tool_calls": {"function": {"arguments": '"Paris"}'}}}),
+            {"type": "message-end", "delta": {"finish_reason": "TOOL_CALL"}},
+        ]
+        body = "\n\n".join(f"event: {e['type']}\ndata: {json.dumps(e)}" for e in events)
+        chunks, _ = await chat(self.provider, "command-a", body, tools=TOOLS, stream=True)
+        assert collect(chunks) == (
+            "Checking",
+            [{"id": "t1", "name": "weather", "arguments": '{"city":"Paris"}'}],
+            "tool_calls",
+        )
+
+
+class FakeBedrockClient:
+    """Stands in for the boto3 client."""
+
+    def __init__(self, response):
+        self.response = response
+
+    def converse(self, **request):
+        self.request = request
+        return self.response
+
+    def converse_stream(self, **request):
+        self.request = request
+        return {"stream": self.response}
+
+
+class TestBedrock:
+    async def chat(self, model, response, **kwargs):
+        provider = object.__new__(BedrockProvider)  # __init__ needs boto3 and AWS credentials
+        provider.client = FakeBedrockClient(response)
+        result = await provider.create_chat_completion(HISTORY, model, **kwargs)
+        if kwargs.get("stream"):
+            result = [chunk async for chunk in result]
+        return result, provider.client.request
+
+    @pytest.mark.asyncio
+    async def test_round_trip(self):
+        tool_use = {"toolUseId": "t1", "name": "weather", "input": {"city": "Paris"}}
+        response = {
+            "output": {"message": {"role": "assistant", "content": [{"toolUse": tool_use}]}},
+            "stopReason": "tool_use",
+        }
+        result, request = await self.chat(
+            "global.anthropic.claude-opus-5-6",
+            response,
+            tools=TOOLS,
+            tool_choice="required",
+            temperature=0.2,
+        )
+        assert request["inferenceConfig"] == {}
+        assert request["toolConfig"] == {
+            "tools": [
+                {
+                    "toolSpec": {
+                        "name": "weather",
+                        "description": "Get it",
+                        "inputSchema": {"json": SCHEMA},
+                    }
+                },
+                {
+                    "toolSpec": {
+                        "name": "clock",
+                        "inputSchema": {"json": {"type": "object", "properties": {}}},
+                    }
+                },
+            ],
+            "toolChoice": {"any": {}},
+        }
+        assert request["messages"][1:] == [
+            {
+                "role": "assistant",
+                "content": [
+                    {"toolUse": {"toolUseId": "a", "name": "weather", "input": {"city": "Paris"}}},
+                    {"toolUse": {"toolUseId": "b", "name": "clock", "input": {}}},
+                ],
+            },
+            {
+                "role": "user",
+                "content": [
+                    {"toolResult": {"toolUseId": "a", "content": [{"text": '{"temp": 22}'}]}},
+                    {"toolResult": {"toolUseId": "b", "content": [{"text": "14:05"}]}},
+                ],
+            },
+        ]
+        choice = result.choices[0]
+        assert choice.finish_reason == "tool_calls"
+        assert choice.message["tool_calls"] == [call("t1", "weather", '{"city": "Paris"}')]
+
+    @pytest.mark.asyncio
+    async def test_stream(self):
+        events = [
+            {"contentBlockDelta": {"delta": {"text": "Checking"}}},
+            {"contentBlockStart": {"start": {"toolUse": {"toolUseId": "t1", "name": "weather"}}}},
+            {"contentBlockDelta": {"delta": {"toolUse": {"input": '{"city":'}}}},
+            {"contentBlockDelta": {"delta": {"toolUse": {"input": '"Paris"}'}}}},
+            {"messageStop": {"stopReason": "tool_use"}},
+        ]
+        chunks, _ = await self.chat("amazon.nova-pro-v1:0", events, tools=TOOLS, stream=True)
+        assert collect(chunks) == (
+            "Checking",
+            [{"id": "t1", "name": "weather", "arguments": '{"city":"Paris"}'}],
+            "tool_calls",
+        )

@@ -67,7 +67,18 @@ from ..models import (
     StreamingChoice,
 )
 from ..types import Message
-from .base import Provider, register_provider
+from .anthropic import sampling_params
+from .base import Provider, parse_tool_arguments, register_provider
+
+_FINISH_REASONS = {
+    "end_turn": "stop",
+    "stop_sequence": "stop",
+    "max_tokens": "length",
+    "model_context_window_exceeded": "length",
+    "tool_use": "tool_calls",
+    "content_filtered": "content_filter",
+    "guardrail_intervened": "content_filter",
+}
 
 
 class BedrockProvider(Provider):
@@ -299,6 +310,20 @@ class BedrockProvider(Provider):
                             system_messages.append({"text": item.get("text", "")})
                 continue
 
+            if role == "tool":
+                result = {
+                    "toolResult": {
+                        "toolUseId": message.get("tool_call_id"),
+                        "content": [{"text": self._extract_text(content)}],
+                    }
+                }
+                # Results of parallel calls belong together in one message.
+                if bedrock_messages and "toolResult" in bedrock_messages[-1]["content"][-1]:
+                    bedrock_messages[-1]["content"].append(result)
+                else:
+                    bedrock_messages.append({"role": "user", "content": [result]})
+                continue
+
             # Convert role
             bedrock_role = "assistant" if role == "assistant" else "user"
 
@@ -340,11 +365,61 @@ class BedrockProvider(Provider):
                             bedrock_content.append({"text": f"[Image URL: {url}]"})
             else:
                 # Fallback to string representation
-                bedrock_content = [{"text": str(content)}]
+                bedrock_content = [{"text": "" if content is None else str(content)}]
+
+            tool_calls = message.get("tool_calls") if role == "assistant" else None
+            if tool_calls:
+                # Empty text blocks are rejected
+                bedrock_content = [
+                    item for item in bedrock_content if "text" not in item or item["text"].strip()
+                ]
+                for call in tool_calls:
+                    function = call.get("function") or {}
+                    bedrock_content.append(
+                        {
+                            "toolUse": {
+                                "toolUseId": call.get("id"),
+                                "name": function.get("name"),
+                                "input": parse_tool_arguments(function.get("arguments")),
+                            }
+                        }
+                    )
 
             bedrock_messages.append({"role": bedrock_role, "content": bedrock_content})
 
         return bedrock_messages, system_messages if system_messages else None
+
+    @staticmethod
+    def _extract_text(content: Any) -> str:
+        if isinstance(content, list):
+            return "\n".join(i.get("text", "") for i in content if i.get("type") == "text")
+        return "" if content is None else str(content)
+
+    @staticmethod
+    def _convert_tool_config(tools: list[Any], tool_choice: Any) -> dict[str, Any] | None:
+        """Convert OpenAI tools to Bedrock's format. Bedrock's own format passes through."""
+        converted = []
+        for tool in tools:
+            function = tool.get("function")
+            if function:
+                schema = function.get("parameters") or {"type": "object", "properties": {}}
+                spec = {"name": function.get("name"), "inputSchema": {"json": schema}}
+                if function.get("description"):
+                    spec["description"] = function["description"]
+                tool = {"toolSpec": spec}
+            converted.append(tool)
+
+        # Bedrock has no "none", so leave the tools out instead
+        if not converted or tool_choice == "none":
+            return None
+        config: dict[str, Any] = {"tools": converted}
+        if tool_choice == "required":
+            config["toolChoice"] = {"any": {}}
+        elif isinstance(tool_choice, dict):
+            if tool_choice.get("type") == "function":
+                tool_choice = {"tool": {"name": (tool_choice.get("function") or {}).get("name")}}
+            config["toolChoice"] = tool_choice
+        return config
 
     def _convert_bedrock_to_openai_response(
         self, bedrock_response: dict[str, Any], model: str
@@ -366,22 +441,32 @@ class BedrockProvider(Provider):
         # Extract content
         content_items = message.get("content", [])
         message_content = ""
+        tool_calls = []
 
         for item in content_items:
             if "text" in item:
                 message_content += item["text"]
             elif "toolUse" in item:
-                # Handle tool use responses
                 tool_use = item["toolUse"]
-                # For now, append as text (could be enhanced to support function calling)
-                message_content += (
-                    f"\n[Tool Use: {tool_use['name']} with input {json.dumps(tool_use['input'])}]"
+                tool_calls.append(
+                    {
+                        "id": tool_use.get("toolUseId"),
+                        "type": "function",
+                        "function": {
+                            "name": tool_use.get("name"),
+                            "arguments": json.dumps(tool_use.get("input") or {}),
+                        },
+                    }
                 )
 
         # Create choice
+        openai_message: dict[str, Any] = {"role": "assistant", "content": message_content}
+        if tool_calls:
+            openai_message["tool_calls"] = tool_calls
+        stop_reason = bedrock_response.get("stopReason", "end_turn")
         choice = Choice(
-            message={"role": "assistant", "content": message_content},
-            finish_reason=bedrock_response.get("stopReason", "stop"),
+            message=openai_message,  # type: ignore[arg-type]
+            finish_reason=_FINISH_REASONS.get(stop_reason, stop_reason),
             index=0,
         )
 
@@ -462,6 +547,19 @@ class BedrockProvider(Provider):
             # Re-raise unknown errors
             raise error
 
+    @staticmethod
+    def _make_tool_chunk(
+        chunk_id: str, model: str, tool_call: dict[str, Any]
+    ) -> ChatCompletionChunk:
+        return ChatCompletionChunk(
+            id=chunk_id,
+            object="chat.completion.chunk",
+            created=int(time.time()),
+            model=model,
+            choices=[StreamingChoice(delta=ChoiceDelta(tool_calls=[tool_call]))],
+            system_fingerprint=None,
+        )
+
     async def create_chat_completion(
         self, messages: list[Message], model: str, stream: bool = False, **kwargs
     ) -> ChatCompletionResponse | AsyncGenerator[ChatCompletionChunk, None]:
@@ -486,16 +584,17 @@ class BedrockProvider(Provider):
         )
 
         # Set up inference configuration
-        inference_config = {
-            "maxTokens": kwargs.get("max_tokens", 1000),
-        }
+        inference_config: dict[str, Any] = {}
 
-        # Add optional parameters
-        if "temperature" in kwargs:
-            inference_config["temperature"] = kwargs["temperature"]
-        if "top_p" in kwargs:
-            inference_config["topP"] = kwargs["top_p"]
-        if "stop" in kwargs:
+        # Add optional parameters. Without maxTokens, Bedrock uses the model's own limit.
+        if kwargs.get("max_tokens"):
+            inference_config["maxTokens"] = kwargs["max_tokens"]
+        sampling = sampling_params(model_id, kwargs)
+        if "temperature" in sampling:
+            inference_config["temperature"] = sampling["temperature"]
+        if "top_p" in sampling:
+            inference_config["topP"] = sampling["top_p"]
+        if kwargs.get("stop"):
             stop_sequences = (
                 kwargs["stop"] if isinstance(kwargs["stop"], list) else [kwargs["stop"]]
             )
@@ -513,8 +612,11 @@ class BedrockProvider(Provider):
             request_params["system"] = system_messages
 
         # Add tool configuration if provided
-        if "tools" in kwargs:
-            request_params["toolConfig"] = {"tools": kwargs["tools"]}
+        tool_config = self._convert_tool_config(
+            kwargs.get("tools") or [], kwargs.get("tool_choice")
+        )
+        if tool_config:
+            request_params["toolConfig"] = tool_config
 
         # Add guardrail configuration if provided
         if "guardrail_config" in kwargs:
@@ -531,6 +633,7 @@ class BedrockProvider(Provider):
                     # Generate a unique stream ID for consistent chunk IDs
                     stream_id = str(uuid.uuid4())
                     chunk_counter = 0
+                    tool_call_count = 0
 
                     def stream_worker():
                         """Worker function to run sync boto3 streaming in a thread"""
@@ -593,10 +696,37 @@ class BedrockProvider(Provider):
 
                                 if "contentBlockStart" in event:
                                     # Beginning of a content block
-                                    continue
+                                    start = event["contentBlockStart"].get("start", {})
+                                    if "toolUse" not in start:
+                                        continue
+                                    tool_call = {
+                                        "index": tool_call_count,
+                                        "id": start["toolUse"].get("toolUseId"),
+                                        "type": "function",
+                                        "function": {
+                                            "name": start["toolUse"].get("name"),
+                                            "arguments": "",
+                                        },
+                                    }
+                                    tool_call_count += 1
+                                    yield self._make_tool_chunk(
+                                        f"chatcmpl-{stream_id}-{chunk_counter}", model, tool_call
+                                    )
                                 elif "contentBlockDelta" in event:
                                     # Content delta with text
                                     delta = event["contentBlockDelta"].get("delta", {})
+                                    if "toolUse" in delta and tool_call_count:
+                                        # Blocks arrive one after another: this is the last call
+                                        arguments = delta["toolUse"].get("input", "")
+                                        tool_call = {
+                                            "index": tool_call_count - 1,
+                                            "function": {"arguments": arguments},
+                                        }
+                                        yield self._make_tool_chunk(
+                                            f"chatcmpl-{stream_id}-{chunk_counter}",
+                                            model,
+                                            tool_call,
+                                        )
                                     if "text" in delta:
                                         # Create a ChoiceDelta object
                                         choice_delta = ChoiceDelta(
@@ -628,7 +758,8 @@ class BedrockProvider(Provider):
                                     continue
                                 elif "messageStop" in event:
                                     # End of the message
-                                    stop_reason = event["messageStop"].get("stopReason", "stop")
+                                    stop_reason = event["messageStop"].get("stopReason", "end_turn")
+                                    stop_reason = _FINISH_REASONS.get(stop_reason, stop_reason)
 
                                     chunk_counter += 1
                                     # Send final chunk with finish_reason
