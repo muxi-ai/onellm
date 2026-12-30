@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Fixed: tools with GPT-5.6, GPT-6 and newer models
+
+OpenAI's newer models reject function tools on `/v1/chat/completions`, either always or unless reasoning is off. OneLLM now sends these requests to `/v1/responses` and turns the answer back into the usual format, streaming included. Nothing changes in your code.
+
+- This applies to GPT-5.6 and later, and only when you pass `tools`. Other requests, and all other providers, still use Chat Completions.
+- OneLLM sends `store=False`, because the Responses API keeps requests by default. Pass `store=True` to change that.
+- The Responses API needs a limit of at least 16 output tokens, so a lower `max_tokens` is raised to 16. `n` above 1 raises an error.
+
+### Fixed: temperature and similar options with OpenAI models
+
+- `gpt-5.1`, `gpt-5.2` and `gpt-5.4` accept `temperature` while reasoning is off, which is their default. OneLLM used to drop it, and now sends it. **Answers can change** if you already set `temperature` with these models.
+- `top_p`, `frequency_penalty` and `presence_penalty` are now dropped where `temperature` is, because these models reject them too.
+- Gateways such as OpenRouter and Vercel lost `temperature` for every model whose name starts with `openai/`, including `openai/gpt-4o`. Only reasoning models lose it now.
+
 ### Fixed: OpenAI image generation
 
 OpenAI shut down DALL-E 2 and 3 on May 12, 2026, so `Image.create()` failed with its default model, and OneLLM rejected every newer OpenAI image model.

@@ -68,6 +68,7 @@ from ..models import (
 from ..types import Message, UsageInfo
 from ..types.common import ImageGenerationResult, TranscriptionResult
 from ..utils.retry import RetryConfig, retry_async
+from . import _openai_responses
 from .base import Provider, register_provider
 
 # GPT Image requests can take up to two minutes, longer than the default timeout.
@@ -79,6 +80,15 @@ GPT_IMAGE_MIN_TIMEOUT = 180
 _TEXT_ONLY_MODEL_RE = re.compile(
     r"(ft:)?(gpt-3\.5|o1-mini|o1-preview|o3-mini|gpt-4(-32k)?(-\d{4})?(-preview)?(:|$))"
 )
+
+# Reasoning models reject sampling options such as temperature while they reason.
+_REASONING_MODEL_RE = re.compile(r"(ft:)?(o\d|gpt-[5-9])")
+# These only reason when asked to, so they accept sampling options by default.
+_REASONING_OFF_BY_DEFAULT_RE = re.compile(
+    r"(ft:)?gpt-5\.[1-4](-mini|-nano)?(-\d{4}-\d{2}-\d{2})?(:|$)"
+)
+# Models that need the Responses API for function tools.
+_RESPONSES_TOOLS_MODEL_RE = re.compile(r"(ft:)?gpt-(5\.[6-9]|[6-9])(\D|$)")
 
 # Realtime models are chat models. Without this they may answer the text or
 # comment on it instead of reading it.
@@ -134,9 +144,19 @@ class OpenAIProvider(Provider):
     # override this.
     completions_max_tokens_param = "max_completion_tokens"
 
-    def _should_drop_temperature(self, model: str) -> bool:
-        """Whether to strip ``temperature``, which GPT-5, GPT-6 and o-series models reject."""
-        return model.startswith(("gpt-5", "gpt-6", "o"))
+    def _should_drop_temperature(self, model: str, reasoning_effort: str | None = None) -> bool:
+        """Whether to strip ``temperature`` and similar options, which reasoning models reject."""
+        # Gateways such as OpenRouter put a vendor in front of the name ("openai/gpt-4o").
+        name = model.rsplit("/", 1)[-1]
+        if not _REASONING_MODEL_RE.match(name):
+            return False
+        if reasoning_effort is None:
+            return not _REASONING_OFF_BY_DEFAULT_RE.match(name)
+        return reasoning_effort != "none"
+
+    def _needs_responses_api(self, model: str, params: dict[str, Any]) -> bool:
+        """Whether this request only works through ``/v1/responses``."""
+        return bool(params.get("tools")) and bool(_RESPONSES_TOOLS_MODEL_RE.match(model))
 
     def __init__(self, **kwargs):
         """
@@ -524,8 +544,9 @@ class OpenAIProvider(Provider):
         if "max_tokens" in kwargs:
             kwargs["max_completion_tokens"] = kwargs.pop("max_tokens")
 
-        if self._should_drop_temperature(model):
-            kwargs.pop("temperature", None)
+        if self._should_drop_temperature(model, kwargs.get("reasoning_effort")):
+            for param in ("temperature", "top_p", "frequency_penalty", "presence_penalty"):
+                kwargs.pop(param, None)
 
         # Filter out client-side parameters that shouldn't be sent to the API
         client_side_params = [
@@ -545,6 +566,11 @@ class OpenAIProvider(Provider):
             "stream": stream,
             **kwargs,
         }
+        path = "chat/completions"
+        use_responses = self._needs_responses_api(model, kwargs)
+        if use_responses:
+            path = "responses"
+            data = _openai_responses.build_request(processed_messages, model, stream, kwargs)
 
         # Make the request
         if stream:
@@ -555,9 +581,10 @@ class OpenAIProvider(Provider):
                 # default eagerly, so calling time.time() inline would run
                 # on every chunk even though "created" is always present
                 fallback_created = int(time.time())
-                async for chunk in await self._make_request(
-                    method="POST", path="chat/completions", data=data, stream=True
-                ):
+                chunks = await self._make_request(method="POST", path=path, data=data, stream=True)
+                if use_responses:
+                    chunks = _openai_responses.convert_stream(chunks)
+                async for chunk in chunks:
                     if chunk:
                         # Skip empty chunks
                         if "choices" not in chunk or not chunk["choices"]:
@@ -598,9 +625,9 @@ class OpenAIProvider(Provider):
             return chunk_generator()
         else:
             # Handle non-streaming response
-            response_data = await self._make_request(
-                method="POST", path="chat/completions", data=data
-            )
+            response_data = await self._make_request(method="POST", path=path, data=data)
+            if use_responses:
+                response_data = _openai_responses.convert_response(response_data)
 
             # Transform choices into our model format
             choices = []
