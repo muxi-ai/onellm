@@ -15,6 +15,18 @@ OpenAI shut down DALL-E 2 and 3 on May 12, 2026, so `Image.create()` failed with
 
 OpenAI may ask you to verify your organization before you can use GPT Image models.
 
+### Changed: OpenAI text-to-speech uses the Realtime API
+
+OpenAI shuts down `tts-1` and `tts-1-hd` on January 6, 2027. No model replaces them on `/v1/audio/speech`; OpenAI's replacement is the Realtime API.
+
+- The default speech model is now `openai/gpt-realtime-2.1-mini`. Any `gpt-realtime*` model is accepted.
+- **Different output**: the default format is WAV, not MP3. `pcm` also works (24 kHz, 16-bit, mono). Asking for `mp3`, `opus`, `aac` or `flac` raises an error, so rename any `output_file` that ends in `.mp3`.
+- **Wording can change**: a Realtime model is told to read the text exactly, but OpenAI does not guarantee it. Check the audio when exact wording matters.
+- **Voices**: `fable`, `nova` and `onyx` are gone. New: `ash`, `ballad`, `cedar`, `coral`, `marin`, `sage`, `verse`.
+- `speed` goes up to 1.5, not 4.0.
+- If you name `openai/tts-1` yourself, switch before January 6. OneLLM does not swap the model for you. The `tts-1` names still work for Azure and for OpenAI-compatible servers.
+- New dependency: `websockets>=15.0`.
+
 ## 0.20261227.0 - Cerebras and Tinker providers; security floors
 
 **Status**: Development Status :: 5 - Production/Stable

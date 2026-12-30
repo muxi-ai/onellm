@@ -52,11 +52,25 @@ AudioResponseFormat = Literal["json", "text", "srt", "verbose_json", "vtt"]
 # Output formats for audio transcription and translation
 
 # Text-to-speech voice types
-SpeechVoice = Literal["alloy", "echo", "fable", "onyx", "nova", "shimmer"]
+SpeechVoice = Literal[
+    "alloy",
+    "ash",
+    "ballad",
+    "cedar",
+    "coral",
+    "echo",
+    "fable",
+    "marin",
+    "nova",
+    "onyx",
+    "sage",
+    "shimmer",
+    "verse",
+]
 # Available voice options for text-to-speech generation
 
 # Text-to-speech output format types
-SpeechFormat = Literal["mp3", "opus", "aac", "flac"]
+SpeechFormat = Literal["mp3", "opus", "aac", "flac", "wav", "pcm"]
 # Output formats for generated speech audio
 
 # Image size types
