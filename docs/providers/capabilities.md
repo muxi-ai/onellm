@@ -212,7 +212,7 @@ Run models on your hardware:
 ## Special Features
 
 ### OpenAI
-- DALL-E image generation
+- GPT Image generation
 - GPT-4 with vision
 - Whisper transcription
 - Text-to-speech

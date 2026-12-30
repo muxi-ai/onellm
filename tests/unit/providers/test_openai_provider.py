@@ -650,6 +650,46 @@ class TestOpenAIProvider:
         # Verify messages are processed correctly
         assert processed_messages == messages
 
+    @pytest.mark.parametrize(
+        "model, accepted",
+        [
+            ("gpt-6-luna", True),
+            ("gpt-6.2-sol", True),
+            ("gpt-5.6-terra", True),
+            ("gpt-4.1", True),
+            ("gpt-4o-mini", True),
+            ("gpt-4-turbo-2024-04-09", True),
+            ("gpt-4-1106-vision-preview", True),
+            ("meta-llama/llama-4-scout", True),  # served by a gateway
+            ("gpt-4", False),
+            ("gpt-4-0613", False),
+            ("gpt-4-1106-preview", False),
+            ("o3-mini", False),
+            ("ft:gpt-3.5-turbo:org::id", False),
+            ("openai/gpt-3.5-turbo", False),
+        ],
+    )
+    def test_vision_model_check(self, model, accepted):
+        """Only known text-only models are refused, so new models work."""
+        provider = OpenAIProvider(api_key="sk-test")
+        messages = [
+            {
+                "role": "user",
+                "content": [{"type": "image_url", "image_url": {"url": "https://e.com/a.png"}}],
+            }
+        ]
+        if accepted:
+            assert provider._process_messages_for_vision(messages, model) == messages
+        else:
+            with pytest.raises(InvalidRequestError, match="does not support vision"):
+                provider._process_messages_for_vision(messages, model)
+
+    def test_temperature_dropped_for_reasoning_models(self):
+        """GPT-6 rejects temperature, like GPT-5."""
+        provider = OpenAIProvider(api_key="sk-test")
+        assert provider._should_drop_temperature("gpt-6-luna")
+        assert not provider._should_drop_temperature("gpt-4o")
+
     @pytest.mark.asyncio
     async def test_process_messages_for_vision_with_invalid_model(self):
         """Test message processing with images and non-vision model."""
@@ -1005,7 +1045,7 @@ class TestOpenAIProvider:
 
         # Test with invalid voice
         with pytest.raises(InvalidRequestError, match="Voice 'invalid' is not supported"):
-            await provider.create_speech(input="Hello world", voice="invalid")
+            await provider.create_speech(input="Hello world", model="tts-1", voice="invalid")
 
         # Test with invalid response format
         with pytest.raises(InvalidRequestError, match="Response format 'invalid' is not supported"):
@@ -1018,19 +1058,19 @@ class TestOpenAIProvider:
         with pytest.raises(
             InvalidRequestError, match="Speed must be a number between 0.25 and 4.0"
         ):
-            await provider.create_speech(input="Hello world", speed=0.1)
+            await provider.create_speech(input="Hello world", model="tts-1", speed=0.1)
 
         # Test with invalid speed (too high)
         with pytest.raises(
             InvalidRequestError, match="Speed must be a number between 0.25 and 4.0"
         ):
-            await provider.create_speech(input="Hello world", speed=5.0)
+            await provider.create_speech(input="Hello world", model="tts-1", speed=5.0)
 
         # Test with invalid speed (wrong type)
         with pytest.raises(
             InvalidRequestError, match="Speed must be a number between 0.25 and 4.0"
         ):
-            await provider.create_speech(input="Hello world", speed="fast")
+            await provider.create_speech(input="Hello world", model="tts-1", speed="fast")
 
     @pytest.mark.asyncio
     async def test_create_image_validation(self):
@@ -1320,8 +1360,8 @@ class TestOpenAISpeechGeneration:
 
     @pytest.mark.asyncio
     async def test_create_speech_basic(self):
-        """Test basic speech generation with default parameters."""
-        result = await self.provider.create_speech("Test text")
+        """Test basic speech generation with tts-1."""
+        result = await self.provider.create_speech("Test text", model="tts-1")
 
         self.mock_make_request_raw.assert_called_once()
         # Check that the appropriate parameters were passed
@@ -1373,13 +1413,13 @@ class TestOpenAISpeechGeneration:
     async def test_create_speech_invalid_voice(self):
         """Test speech generation with invalid voice."""
         with pytest.raises(InvalidRequestError, match="Voice 'invalid' is not supported"):
-            await self.provider.create_speech("Test text", voice="invalid")
+            await self.provider.create_speech("Test text", model="tts-1", voice="invalid")
 
     @pytest.mark.asyncio
     async def test_create_speech_invalid_response_format(self):
         """Test speech generation with invalid response format."""
         with pytest.raises(InvalidRequestError, match="Response format 'invalid' is not supported"):
-            await self.provider.create_speech("Test text", response_format="invalid")
+            await self.provider.create_speech("Test text", model="tts-1", response_format="invalid")
 
     @pytest.mark.asyncio
     async def test_create_speech_invalid_speed_too_low(self):
@@ -1387,7 +1427,7 @@ class TestOpenAISpeechGeneration:
         with pytest.raises(
             InvalidRequestError, match="Speed must be a number between 0.25 and 4.0"
         ):
-            await self.provider.create_speech("Test text", speed=0.1)
+            await self.provider.create_speech("Test text", model="tts-1", speed=0.1)
 
     @pytest.mark.asyncio
     async def test_create_speech_invalid_speed_too_high(self):
@@ -1395,7 +1435,7 @@ class TestOpenAISpeechGeneration:
         with pytest.raises(
             InvalidRequestError, match="Speed must be a number between 0.25 and 4.0"
         ):
-            await self.provider.create_speech("Test text", speed=5.0)
+            await self.provider.create_speech("Test text", model="tts-1", speed=5.0)
 
     @pytest.mark.asyncio
     async def test_create_speech_invalid_speed_type(self):
@@ -1403,7 +1443,7 @@ class TestOpenAISpeechGeneration:
         with pytest.raises(
             InvalidRequestError, match="Speed must be a number between 0.25 and 4.0"
         ):
-            await self.provider.create_speech("Test text", speed="fast")  # Not a number
+            await self.provider.create_speech("Test text", model="tts-1", speed="fast")  # Not a number
 
 
 class TestOpenAIRawRequestHandling:
