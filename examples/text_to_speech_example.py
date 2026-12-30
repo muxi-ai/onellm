@@ -69,7 +69,7 @@ from datetime import datetime
 # Import the Speech class from OneLLM
 from onellm import Speech
 
-async def text_to_speech_example(text, voice, output_file=None, model="tts-1"):
+async def text_to_speech_example(text, voice, output_file=None, model="gpt-realtime-2.1-mini"):
     """
     Generate speech from text and save it to a file.
 
@@ -79,10 +79,10 @@ async def text_to_speech_example(text, voice, output_file=None, model="tts-1"):
 
     Args:
         text (str): The text to convert to speech
-        voice (str): The voice to use (e.g., "alloy", "echo", "fable", etc.)
+        voice (str): The voice to use (e.g., "alloy", "marin", "cedar", etc.)
         output_file (str, optional): Path to save the audio file. If None, an auto-generated
                                     filename will be used. Defaults to None.
-        model (str, optional): The TTS model to use. Defaults to "tts-1".
+        model (str, optional): The TTS model to use. Defaults to "gpt-realtime-2.1-mini".
 
     Returns:
         str or None: The path to the saved audio file if successful, None if an error occurs.
@@ -92,7 +92,7 @@ async def text_to_speech_example(text, voice, output_file=None, model="tts-1"):
         if not output_file:
             # Create a timestamp-based filename to avoid overwriting previous outputs
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            output_file = f"speech_output_{voice}_{timestamp}.mp3"
+            output_file = f"speech_output_{voice}_{timestamp}.wav"
 
         # Create the speech audio
         print(f"Converting text to speech using voice '{voice}'...")
@@ -105,8 +105,8 @@ async def text_to_speech_example(text, voice, output_file=None, model="tts-1"):
             model=f"openai/{model}",
             voice=voice,
             output_file=output_file,
-            response_format="mp3",  # Available formats: mp3, opus, aac, or flac
-            speed=1.0  # Speed factor ranges from 0.25 to 4.0
+            response_format="wav",  # Realtime models return wav or pcm
+            speed=1.0  # Speed factor ranges from 0.25 to 1.5
         )
 
         # Print success message and file information
@@ -134,10 +134,11 @@ def main():
     parser.add_argument("--text", default="Hello, this is a test of the OpenAI text-to-speech API.",
                         help="Text to convert to speech")
     parser.add_argument("--voice", default="alloy",
-                        choices=["alloy", "echo", "fable", "onyx", "nova", "shimmer"],
+                        choices=["alloy", "ash", "ballad", "cedar", "coral", "echo", "marin", "sage",
+                                 "shimmer", "verse"],
                         help="Voice to use")
-    parser.add_argument("--model", default="tts-1",
-                        choices=["tts-1", "tts-1-hd"],
+    parser.add_argument("--model", default="gpt-realtime-2.1-mini",
+                        choices=["gpt-realtime-2.1-mini", "gpt-realtime-2.1"],
                         help="TTS model to use")
     parser.add_argument("--output", default=None,
                         help="Output file path (default: auto-generated)")

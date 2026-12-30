@@ -212,5 +212,105 @@ class TestImageCapabilities(unittest.TestCase):
                 self.assertEqual(f.read(), b"fake-image-data")
 
 
+class TestGPTImage(unittest.IsolatedAsyncioTestCase):
+    """Tests for GPT Image models (a plain TestCase never awaits async tests)."""
+
+    def setUp(self):
+        """Set up test environment."""
+        self.provider = OpenAIProvider(api_key="test-api-key")
+
+    @mock.patch("onellm.providers.openai.OpenAIProvider._make_request")
+    async def test_default_model_is_gpt_image(self, mock_make_request):
+        """The default model is a live one, and the request has no DALL-E parameters."""
+        mock_make_request.return_value = {"created": 1, "data": [{"b64_json": "aGk="}]}
+
+        result = await self.provider.create_image(prompt="A sunset")
+
+        call = mock_make_request.call_args[1]
+        self.assertEqual(
+            call["data"],
+            {
+                "prompt": "A sunset",
+                "model": "gpt-image-2.6-flare",
+                "n": 1,
+                "size": "1024x1024",
+            },
+        )
+        self.assertEqual(call["timeout"], 180)
+        self.assertEqual(result["data"][0]["b64_json"], "aGk=")
+
+    @mock.patch("onellm.providers.openai.OpenAIProvider._make_request")
+    async def test_gpt_image_options(self, mock_make_request):
+        """GPT Image options reach the API, and b64_json is accepted but not sent."""
+        mock_make_request.return_value = {"created": 1, "data": []}
+
+        await self.provider.create_image(
+            prompt="A sunset",
+            model="gpt-image-9-future",
+            n=2,
+            size="1536x864",
+            quality="high",
+            background="opaque",
+            output_format="jpg",
+            response_format="b64_json",
+            timeout=30,
+        )
+
+        call = mock_make_request.call_args[1]
+        self.assertEqual(
+            call["data"],
+            {
+                "prompt": "A sunset",
+                "model": "gpt-image-9-future",
+                "n": 2,
+                "size": "1536x864",
+                "quality": "high",
+                "background": "opaque",
+                "output_format": "jpeg",
+            },
+        )
+        self.assertEqual(call["timeout"], 30)
+
+    async def test_gpt_image_rejects_dall_e_options(self):
+        """Options that only DALL-E had fail with a clear error."""
+        for options, message in [
+            ({"quality": "hd"}, "Quality 'hd'"),
+            ({"style": "vivid"}, "'style'"),
+            ({"response_format": "url"}, "Response format 'url'"),
+            ({"n": 11}, "between 1 and 10"),
+        ]:
+            with self.subTest(options=options):
+                with self.assertRaises(InvalidRequestError) as context:
+                    await self.provider.create_image(prompt="A sunset", **options)
+                self.assertIn(message, str(context.exception))
+
+    @mock.patch("onellm.providers.openai.OpenAIProvider._make_request")
+    async def test_image_create_default_saves_requested_format(self, mock_make_request):
+        """Image.create() with default model saves b64_json and requests the file's format."""
+        mock_make_request.return_value = {
+            "created": 1,
+            "data": [{"url": None, "b64_json": base64.b64encode(b"img").decode()}],
+        }
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with mock.patch(
+                "onellm.image.get_provider_with_fallbacks",
+                side_effect=lambda primary_model, **_: (
+                    self.provider,
+                    primary_model.split("/", 1)[1],
+                ),
+            ):
+                result = await Image.create("A sunset", output_dir=temp_dir, output_format="jpg")
+
+            path = result["data"][0]["filepath"]
+            self.assertTrue(path.endswith(".jpg"))
+            with open(path, "rb") as f:
+                self.assertEqual(f.read(), b"img")
+
+        data = mock_make_request.call_args[1]["data"]
+        self.assertEqual(data["model"], "gpt-image-2.6-flare")
+        self.assertEqual(data["output_format"], "jpeg")
+
+
 if __name__ == "__main__":
     unittest.main()

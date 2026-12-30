@@ -43,7 +43,7 @@ class Speech:
     async def create(
         cls,
         input: str,
-        model: str = "openai/tts-1",
+        model: str = "openai/gpt-realtime-2.1-mini",
         voice: str = "alloy",
         fallback_models: list[str] | None = None,
         fallback_config: dict | None = None,
@@ -58,13 +58,14 @@ class Speech:
 
         Args:
             input: Text to convert to speech
-            model: Model ID in format "provider/model" (default: "openai/tts-1")
+            model: Model ID in format "provider/model" (default: "openai/gpt-realtime-2.1-mini")
             voice: Voice to use (default: "alloy")
             fallback_models: Optional list of models to try if the primary model fails
             fallback_config: Optional configuration for fallback behavior
             **kwargs: Additional parameters:
-                - response_format: Format of the audio ("mp3", "opus", "aac", "flac")
-                - speed: Speed of the generated audio (0.25 to 4.0)
+                - response_format: Format of the audio. Realtime models return "wav"
+                  (default) or "pcm"; tts-1 returns "mp3", "opus", "aac" or "flac"
+                - speed: Speed of the generated audio (0.25 to 1.5 for Realtime models)
                 - output_file: Optional path to save the audio to a file
 
         Returns:
@@ -103,7 +104,7 @@ class Speech:
     def create_sync(
         cls,
         input: str,
-        model: str = "openai/tts-1",
+        model: str = "openai/gpt-realtime-2.1-mini",
         voice: str = "alloy",
         fallback_models: list[str] | None = None,
         fallback_config: dict | None = None,
@@ -118,7 +119,7 @@ class Speech:
 
         Args:
             input: Text to convert to speech
-            model: Model ID in format "provider/model" (default: "openai/tts-1")
+            model: Model ID in format "provider/model" (default: "openai/gpt-realtime-2.1-mini")
             voice: Voice to use (default: "alloy")
             fallback_models: Optional list of models to try if the primary model fails
             fallback_config: Optional configuration for fallback behavior

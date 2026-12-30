@@ -2,6 +2,38 @@
 
 ## Unreleased
 
+### Fixed: OpenAI image generation
+
+OpenAI shut down DALL-E 2 and 3 on May 12, 2026, so `Image.create()` failed with its default model, and OneLLM rejected every newer OpenAI image model.
+
+- The default image model is now `openai/gpt-image-2.6-flare`. Any `gpt-image-*` model is accepted.
+- **Different output**: GPT Image models return `b64_json`, never `url`. Code that reads `result["data"][0]["url"]` must decode `b64_json`, or pass `output_dir` to save files.
+- **Different options**: `quality` takes `auto`, `low`, `medium`, `high`, `xhigh` or `max`. `quality="standard"`/`"hd"`, `style` and `response_format="url"` now raise a clear error with these models.
+- `output_format` is now sent to GPT Image models, so a saved `.jpg` or `.webp` file really has that format. New pass-through options: `background`, `moderation`, `output_compression`, `complexity`, `safety_identifier`.
+- GPT Image requests wait at least 180 seconds, because OpenAI says they can take up to two minutes. Pass `timeout` to change it.
+- DALL-E names still work for Azure and for OpenAI-compatible servers.
+
+OpenAI may ask you to verify your organization before you can use GPT Image models.
+
+### Changed: OpenAI text-to-speech uses the Realtime API
+
+OpenAI shuts down `tts-1` and `tts-1-hd` on January 6, 2027. No model replaces them on `/v1/audio/speech`; OpenAI's replacement is the Realtime API.
+
+- The default speech model is now `openai/gpt-realtime-2.1-mini`. Any `gpt-realtime*` model is accepted.
+- **Different output**: the default format is WAV, not MP3. `pcm` also works (24 kHz, 16-bit, mono). Asking for `mp3`, `opus`, `aac` or `flac` raises an error, so rename any `output_file` that ends in `.mp3`.
+- **Wording can change**: a Realtime model is told to read the text exactly, but OpenAI does not guarantee it. Check the audio when exact wording matters.
+- **Voices**: `fable`, `nova` and `onyx` are gone. New: `ash`, `ballad`, `cedar`, `coral`, `marin`, `sage`, `verse`.
+- `speed` goes up to 1.5, not 4.0.
+- If you name `openai/tts-1` yourself, switch before January 6. OneLLM does not swap the model for you. The `tts-1` names still work for Azure and for OpenAI-compatible servers.
+- New dependency: `websockets>=15.0`.
+
+### Fixed: images in chat with newer OpenAI models
+
+OpenAI shuts down `gpt-4o` and `gpt-4o-mini` on January 14, 2027, and OneLLM refused images for every OpenAI model except `gpt-4o` and `gpt-4-turbo`.
+
+- Only known text-only models (such as `gpt-3.5-turbo` and `gpt-4`) are refused now. All other models go to the API. This also applies to providers that share the OpenAI code, such as OpenRouter and Together.
+- `temperature` is dropped for GPT-6 models, as it already was for GPT-5, because they reject it.
+
 ### Changed: OpenAI transcription and translation use gpt-transcribe
 
 OpenAI shuts down `whisper-1`, the `gpt-4o-transcribe` models and `/v1/audio/translations` on February 26, 2027. The default model for `AudioTranscription` and `AudioTranslation` is now `openai/gpt-transcribe`.
