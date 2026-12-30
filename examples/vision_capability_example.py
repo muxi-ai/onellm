@@ -122,7 +122,7 @@ def demonstrate_vision_model():
 
     # Call a model with vision support (GPT-4o)
     response = onellm.ChatCompletion.create(
-        model="openai/gpt-4o", messages=messages  # Using GPT-4o which has vision capabilities
+        model="openai/gpt-5.4", messages=messages  # Using GPT-4o which has vision capabilities
     )
 
     print("Vision-capable model response:")
@@ -163,7 +163,7 @@ def demonstrate_text_only_model():
     # Using a regular text model (without vision), we'll get a warning
     # and the image content will be removed automatically
     response = onellm.ChatCompletion.create(
-        model="openai/gpt-3.5-turbo", messages=messages  # This doesn't support vision
+        model="openai/gpt-5.4-mini", messages=messages  # This doesn't support vision
     )
 
     print("Text-only model response (image content removed):")
@@ -205,8 +205,8 @@ def demonstrate_vision_fallback():
 
     # Try a vision model with fallback to a non-vision model
     response = onellm.ChatCompletion.create(
-        model="openai/gpt-4-vision-preview",  # Vision model as primary choice
-        fallback_models=["openai/gpt-3.5-turbo"],  # Non-vision fallback if primary fails
+        model="openai/gpt-5.4",  # Vision model as primary choice
+        fallback_models=["openai/gpt-5.4-mini"],  # Non-vision fallback if primary fails
         messages=messages,
     )
 

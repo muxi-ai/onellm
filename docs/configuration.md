@@ -105,32 +105,38 @@ Create `azure.json`:
 
 ```json
 {
-    "endpoint": "https://your-name.openai.azure.com",
-    "api_key": "your-azure-key",
-    "api_version": "2024-02-01",
-    "deployments": {
-        "gpt-4": "your-gpt4-deployment",
-        "gpt-35-turbo": "your-gpt35-deployment"
+    "endpoint": "https://your-resource.openai.azure.com",
+    "key1": "your-key",
+    "deployment": {
+        "gpt-5.4": {
+            "endpoint": "https://your-resource.openai.azure.com",
+            "deployment": "your-deployment-name",
+            "subscription_key": "your-key",
+            "api_version": "2024-12-01-preview"
+        }
     }
 }
+```
+
+Then tell OneLLM where the file is:
+
+```bash
+export AZURE_OPENAI_CONFIG_PATH="/path/to/azure.json"
 ```
 
 Use in code:
 
 ```python
-client = OpenAI(azure_config_path="azure.json")
+client = OpenAI()
 ```
 
 #### AWS Bedrock
 
-Create `bedrock.json`:
+OneLLM uses your normal AWS credentials (environment variables, profile or IAM role). Set the region and profile like this:
 
-```json
-{
-    "region": "us-east-1",
-    "aws_access_key_id": "AKIA...",
-    "aws_secret_access_key": "..."
-}
+```bash
+export ONELLM_PROVIDERS__BEDROCK__REGION="eu-west-1"   # default: us-east-1
+export ONELLM_PROVIDERS__BEDROCK__PROFILE="my-profile"  # optional
 ```
 
 #### Vertex AI
@@ -139,7 +145,10 @@ Set service account:
 
 ```bash
 export GOOGLE_APPLICATION_CREDENTIALS="path/to/service-account.json"
+export ONELLM_PROVIDERS__VERTEXAI__LOCATION="global"  # default: us-central1
 ```
+
+Gemini 3.6 Flash runs only in the locations `global`, `us` and `eu`.
 
 ## Model Configuration
 
@@ -155,7 +164,7 @@ client = OpenAI()
 
 # Use provider/model format
 response = client.chat.completions.create(
-    model="anthropic/claude-3-5-sonnet-20241022",
+    model="anthropic/claude-sonnet-4-6",
     messages=[{"role": "user", "content": "Hello"}]
 )
 ```
@@ -177,7 +186,7 @@ create_chat = partial(
 
 # Use with defaults
 response = create_chat(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5.4-mini",
     messages=[{"role": "user", "content": "Hello"}]
 )
 ```
@@ -197,7 +206,7 @@ onellm.anthropic_api_key = "sk-..."  # Anthropic API key
 onellm.config.fallback = {
     "enabled": True,
     "default_chains": {
-        "chat": ["openai/gpt-4", "anthropic/claude-3-opus", "groq/llama3-70b"],
+        "chat": ["openai/gpt-5.4", "anthropic/claude-sonnet-4-6", "groq/openai/gpt-oss-120b"],
         "embedding": ["openai/text-embedding-3-small", "cohere/embed-english"]
     },
     "retry_delay": 1.0,
@@ -235,7 +244,7 @@ client = OpenAI(timeout=120)
 
 # Per-request timeout
 response = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5.4-mini",
     messages=[{"role": "user", "content": "Hello"}],
     timeout=30  # Override for this request
 )
@@ -336,7 +345,7 @@ This project uses OneLLM for LLM interactions.
 
 ## Configuration
 - API keys are in .env file
-- Default model: openai/gpt-4o-mini
+- Default model: openai/gpt-5.4-mini
 - Timeout: 60 seconds
 
 ## Common Commands
@@ -352,7 +361,7 @@ Configure OneLLM in `pyproject.toml`:
 ```toml
 [tool.onellm]
 default_provider = "openai"
-default_model = "gpt-4o-mini"
+default_model = "gpt-5.4-mini"
 timeout = 60
 max_retries = 3
 ```

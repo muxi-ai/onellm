@@ -156,17 +156,15 @@ from onellm import OpenAI
 
 client = OpenAI()
 response = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5.4-mini",
     messages=[{"role": "user", "content": "Hello!"}]
 )
 print(response.choices[0].message['content'])
 ```
 
 ### Available Models
-- `openai/gpt-4o` - Most capable
-- `openai/gpt-4o-mini` - Faster, cheaper
-- `openai/gpt-4-turbo` - Previous generation
-- `openai/gpt-3.5-turbo` - Legacy, fast
+- `openai/gpt-5.4` - Capable
+- `openai/gpt-5.4-mini` - Faster, cheaper
 
 ---
 
@@ -186,16 +184,14 @@ export ANTHROPIC_API_KEY="sk-ant-..."
 ### 3. Test Connection
 ```python
 response = client.chat.completions.create(
-    model="anthropic/claude-3-5-sonnet-20241022",
+    model="anthropic/claude-sonnet-4-6",
     messages=[{"role": "user", "content": "Hello!"}]
 )
 ```
 
 ### Available Models
-- `anthropic/claude-3-5-sonnet-20241022` - Latest, most capable
-- `anthropic/claude-3-opus-20240229` - Powerful, expensive
-- `anthropic/claude-3-sonnet-20240229` - Balanced
-- `anthropic/claude-3-haiku-20240307` - Fast, cheap
+- `anthropic/claude-sonnet-4-6` - Balanced
+- `anthropic/claude-haiku-4-5` - Fast, cheap
 
 ---
 
@@ -214,15 +210,13 @@ export GOOGLE_API_KEY="..."
 ### 3. Test Connection
 ```python
 response = client.chat.completions.create(
-    model="google/gemini-1.5-flash",
+    model="google/gemini-3.6-flash",
     messages=[{"role": "user", "content": "Hello!"}]
 )
 ```
 
 ### Available Models
-- `google/gemini-1.5-pro` - Most capable, 1M context
-- `google/gemini-1.5-flash` - Fast, efficient
-- `google/gemini-pro` - Previous generation
+- `google/gemini-3.6-flash` - Fast, 1M context
 
 ---
 
@@ -251,7 +245,6 @@ response = client.chat.completions.create(
 - `mistral/mistral-large-latest` - Most capable
 - `mistral/mistral-medium-latest` - Balanced
 - `mistral/mistral-small-latest` - Fast
-- `mistral/mistral-tiny` - Fastest
 
 ---
 
@@ -270,16 +263,14 @@ export GROQ_API_KEY="gsk_..."
 ### 3. Test Connection
 ```python
 response = client.chat.completions.create(
-    model="groq/llama3-70b-8192",
+    model="groq/openai/gpt-oss-120b",
     messages=[{"role": "user", "content": "Hello!"}]
 )
 ```
 
 ### Available Models
-- `groq/llama3-70b-8192` - Llama 3 70B
-- `groq/llama3-8b-8192` - Llama 3 8B
-- `groq/mixtral-8x7b-32768` - Mixtral MoE
-- `groq/gemma-7b-it` - Google Gemma
+- `groq/openai/gpt-oss-120b` - Tools and reasoning
+- `groq/qwen/qwen3.8-27b` - Vision
 
 ---
 
@@ -298,16 +289,13 @@ export TOGETHER_API_KEY="..."
 ### 3. Test Connection
 ```python
 response = client.chat.completions.create(
-    model="together/meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo",
+    model="together/deepseek-ai/DeepSeek-V4.1-Flash",
     messages=[{"role": "user", "content": "Hello!"}]
 )
 ```
 
 ### Available Models
-- Various Llama models
-- Mistral models
-- CodeLlama models
-- 50+ open source models
+- See [Together's model list](https://docs.together.ai/docs/serverless-models)
 
 ---
 
@@ -326,7 +314,7 @@ export FIREWORKS_API_KEY="..."
 ### 3. Test Connection
 ```python
 response = client.chat.completions.create(
-    model="fireworks/accounts/fireworks/models/llama-v3p1-70b-instruct",
+    model="fireworks/accounts/fireworks/models/deepseek-v4p1-flash",
     messages=[{"role": "user", "content": "Hello!"}]
 )
 ```
@@ -335,22 +323,11 @@ response = client.chat.completions.create(
 
 ## Anyscale
 
-### 1. Get API Key
-1. Go to [anyscale.com](https://www.anyscale.com)
-2. Sign up for Endpoints
-3. Get API key (starts with `esecret_`)
+Anyscale closed its public Endpoints API in 2024. This provider works only with your own Anyscale service:
 
-### 2. Set Environment Variable
 ```bash
-export ANYSCALE_API_KEY="esecret_..."
-```
-
-### 3. Test Connection
-```python
-response = client.chat.completions.create(
-    model="anyscale/llama3-70b",
-    messages=[{"role": "user", "content": "Hello!"}]
-)
+export ANYSCALE_API_KEY="..."
+export ONELLM_PROVIDERS__ANYSCALE__API_BASE="https://your-service.anyscale.com/v1"
 ```
 
 ---
@@ -370,7 +347,7 @@ export XAI_API_KEY="..."
 ### 3. Test Connection
 ```python
 response = client.chat.completions.create(
-    model="xai/grok-2-latest",
+    model="xai/grok-4.7",
     messages=[{"role": "user", "content": "Hello!"}]
 )
 ```
@@ -392,7 +369,7 @@ export PERPLEXITY_API_KEY="pplx-..."
 ### 3. Test Connection
 ```python
 response = client.chat.completions.create(
-    model="perplexity/llama-3.1-sonar-small-128k-online",
+    model="perplexity/sonar",
     messages=[{"role": "user", "content": "What's happening today?"}]
 )
 ```
@@ -414,7 +391,7 @@ export DEEPSEEK_API_KEY="..."
 ### 3. Test Connection
 ```python
 response = client.chat.completions.create(
-    model="deepseek/deepseek-chat",
+    model="deepseek/deepseek-flash",
     messages=[{"role": "user", "content": "你好!"}]
 )
 ```
@@ -436,22 +413,20 @@ export MOONSHOT_API_KEY="sk-..."
 ### 3. Test Connection
 ```python
 response = client.chat.completions.create(
-    model="moonshot/moonshot-v1-8k",
+    model="moonshot/kimi-k3",
     messages=[{"role": "user", "content": "你好!"}]
 )
 ```
 
 ### 4. Available Models
-- `moonshot-v1-8k` - 8K context window
-- `moonshot-v1-32k` - 32K context window  
-- `moonshot-v1-128k` - 128K context window
-- `kimi-k2-0711-preview` - Latest K2 model (preview)
+- `kimi-k3.1-pro` - Most capable
+- `kimi-k3` - Balanced
+- `kimi-k3.2-flash` - Fast
 
 ### 5. Features
 - **Long Context**: Up to 200K tokens
 - **Multilingual**: Strong Chinese/English support
-- **Vision**: Kimi-VL model supports images
-- **Audio**: Kimi-Audio model supports audio input
+- **Vision**: Images as input
 - **Cost-effective**: ~5x cheaper than Claude/Gemini
 
 ---
@@ -474,21 +449,18 @@ export ZAI_API_KEY="..."
 ### 3. Test Connection
 ```python
 response = client.chat.completions.create(
-    model="glm/glm-4",
+    model="glm/glm-5.4",
     messages=[{"role": "user", "content": "你好!"}]
 )
 ```
 
 ### 4. Available Models
-- `glm-4` - Latest GLM-4 model
-- `glm-4-plus` - Enhanced version
-- `glm-4-air` - Lightweight version
-- `glm-4-flash` - Fastest version
-- `glm-4v` - Vision support
+- `glm-5.4` - Most capable
+- `glm-5.3` - Balanced
+- `glm-5.3-flash` - Fast
 
 ### 5. Features
 - **Bilingual**: Strong Chinese and English support
-- **Vision**: GLM-4V supports image understanding
 - **Function Calling**: Tool use capabilities
 - **Streaming**: Real-time response streaming
 - **Cost-effective**: Competitive pricing for Chinese market
@@ -510,7 +482,7 @@ export COHERE_API_KEY="..."
 ### 3. Test Connection
 ```python
 response = client.chat.completions.create(
-    model="cohere/command-r-plus",
+    model="cohere/command-r-plus-08-2024",
     messages=[{"role": "user", "content": "Hello!"}]
 )
 ```
@@ -556,20 +528,20 @@ export VERCEL_AI_API_KEY="..."
 ### 3. Test Connection
 ```python
 response = client.chat.completions.create(
-    model="vercel/openai/gpt-4o-mini",
+    model="vercel/openai/gpt-5.4-mini",
     messages=[{"role": "user", "content": "Hello!"}]
 )
 ```
 
 ### 4. Available Models
 Use the format `vercel/{vendor}/{model}`:
-- OpenAI: `vercel/openai/gpt-4o-mini`, `vercel/openai/gpt-4o`
+- OpenAI: `vercel/openai/gpt-5.4-mini`, `vercel/openai/gpt-5.4`
 - Anthropic: `vercel/anthropic/claude-sonnet-4`, `vercel/anthropic/claude-opus-4`
-- Google: `vercel/google/gemini-2.5-pro`, `vercel/google/gemini-2.5-flash`
+- Google: `vercel/google/gemini-3.6-flash`
 - Meta: `vercel/meta/llama-3.1-70b-instruct`, `vercel/meta/llama-3.1-8b-instruct`
-- xAI: `vercel/xai/grok-2-latest`
+- xAI: `vercel/xai/grok-4.7`
 - Mistral: `vercel/mistral/mistral-large-latest`
-- DeepSeek: `vercel/deepseek/deepseek-chat`
+- DeepSeek: `vercel/deepseek/deepseek-flash`
 - Many more providers and models
 
 ### 5. Features
@@ -595,20 +567,29 @@ Create `azure.json`:
 ```json
 {
     "endpoint": "https://your-resource.openai.azure.com",
-    "api_key": "your-key",
-    "api_version": "2024-02-01",
-    "deployments": {
-        "gpt-4": "your-gpt4-deployment-name",
-        "gpt-35-turbo": "your-gpt35-deployment-name"
+    "key1": "your-key",
+    "deployment": {
+        "gpt-5.4": {
+            "endpoint": "https://your-resource.openai.azure.com",
+            "deployment": "your-deployment-name",
+            "subscription_key": "your-key",
+            "api_version": "2024-12-01-preview"
+        }
     }
 }
 ```
 
+Then tell OneLLM where the file is:
+
+```bash
+export AZURE_OPENAI_CONFIG_PATH="/path/to/azure.json"
+```
+
 ### 3. Test Connection
 ```python
-client = OpenAI(azure_config_path="azure.json")
+client = OpenAI()
 response = client.chat.completions.create(
-    model="azure/gpt-4",
+    model="azure/gpt-5.4",
     messages=[{"role": "user", "content": "Hello!"}]
 )
 ```
@@ -622,20 +603,18 @@ response = client.chat.completions.create(
 2. Enable Bedrock models
 3. Configure IAM permissions
 
-### 2. Create Configuration File
-Create `bedrock.json`:
-```json
-{
-    "region": "us-east-1",
-    "aws_access_key_id": "AKIA...",
-    "aws_secret_access_key": "..."
-}
+### 2. Set the Region
+OneLLM uses your normal AWS credentials (environment variables, profile or IAM role). Set the region and profile like this:
+
+```bash
+export ONELLM_PROVIDERS__BEDROCK__REGION="eu-west-1"   # default: us-east-1
+export ONELLM_PROVIDERS__BEDROCK__PROFILE="my-profile"  # optional
 ```
 
 ### 3. Test Connection
 ```python
 response = client.chat.completions.create(
-    model="bedrock/claude-3-sonnet",
+    model="bedrock/global.anthropic.claude-sonnet-4-6",
     messages=[{"role": "user", "content": "Hello!"}]
 )
 ```
@@ -653,12 +632,15 @@ response = client.chat.completions.create(
 ### 2. Set Environment Variable
 ```bash
 export GOOGLE_APPLICATION_CREDENTIALS="path/to/service-account.json"
+export ONELLM_PROVIDERS__VERTEXAI__LOCATION="global"  # default: us-central1
 ```
+
+Gemini 3.6 Flash runs only in the locations `global`, `us` and `eu`.
 
 ### 3. Test Connection
 ```python
 response = client.chat.completions.create(
-    model="vertexai/gemini-1.5-flash",
+    model="vertexai/gemini-3.6-flash",
     messages=[{"role": "user", "content": "Hello!"}]
 )
 ```

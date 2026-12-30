@@ -27,7 +27,7 @@ def main():
     print("Initializing routing...")
     onellm.init_routing(
         {
-            "default": "openai/gpt-4o-mini",
+            "default": "openai/gpt-5.4-mini",
             "code": {
                 "description": "Programming, debugging, code review",
                 "examples": [
@@ -35,7 +35,7 @@ def main():
                     "why does this test fail?",
                     "review my pull request",
                 ],
-                "models": ["openai/gpt-4o", "anthropic/claude-sonnet-4-5"],
+                "models": ["openai/gpt-5.4", "anthropic/claude-sonnet-4-5"],
             },
             "research": {
                 "description": "Deep analysis, comparisons, long documents",
@@ -43,7 +43,7 @@ def main():
                     "compare these two papers",
                     "summarize this report in depth",
                 ],
-                "models": "openai/gpt-4o",
+                "models": "openai/gpt-5.4",
             },
         }
     )

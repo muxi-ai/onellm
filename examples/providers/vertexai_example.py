@@ -19,7 +19,7 @@ def basic_chat_completion():
     print("=== Basic Chat Completion ===")
 
     response = client.chat.completions.create(
-        model="vertexai/gemini-1.5-flash",
+        model="vertexai/gemini-3.6-flash",
         messages=[
             {"role": "system", "content": "You are a helpful assistant."},
             {
@@ -39,7 +39,7 @@ def streaming_example():
     print("\n=== Streaming Example ===")
 
     stream = client.chat.completions.create(
-        model="vertexai/gemini-1.5-flash",
+        model="vertexai/gemini-3.6-flash",
         messages=[
             {"role": "user", "content": "List 5 key features of Google Cloud's AI services."}
         ],
@@ -60,7 +60,7 @@ def multimodal_example():
 
     # Example with image URL (GCS URL recommended for Vertex AI)
     response = client.chat.completions.create(
-        model="vertexai/gemini-1.5-pro",
+        model="vertexai/gemini-3.6-flash",
         messages=[
             {
                 "role": "user",
@@ -86,7 +86,7 @@ def json_mode_example():
     print("\n=== JSON Mode Example ===")
 
     response = client.chat.completions.create(
-        model="vertexai/gemini-1.5-flash",
+        model="vertexai/gemini-3.6-flash",
         messages=[
             {"role": "system", "content": "You are a helpful assistant that outputs JSON."},
             {
@@ -106,9 +106,7 @@ def different_gemini_models():
     print("\n=== Different Gemini Models ===")
 
     models = [
-        ("vertexai/gemini-1.5-flash", "Gemini 1.5 Flash (fast, efficient)"),
-        ("vertexai/gemini-1.5-pro", "Gemini 1.5 Pro (most capable)"),
-        ("vertexai/gemini-pro", "Gemini Pro (previous generation)"),
+        ("vertexai/gemini-3.6-flash", "Gemini 3.6 Flash (fast, efficient)"),
     ]
 
     prompt = "Explain the concept of federated learning in one paragraph."
@@ -133,7 +131,7 @@ def enterprise_features_example():
 
     # Example showing how Vertex AI can be used for enterprise scenarios
     response = client.chat.completions.create(
-        model="vertexai/gemini-1.5-pro",
+        model="vertexai/gemini-3.6-flash",
         messages=[
             {
                 "role": "system",
@@ -179,7 +177,7 @@ def code_generation_example():
     print("\n=== Code Generation Example ===")
 
     response = client.chat.completions.create(
-        model="vertexai/gemini-1.5-pro",
+        model="vertexai/gemini-3.6-flash",
         messages=[
             {
                 "role": "user",
@@ -199,7 +197,7 @@ def safety_settings_example():
     print("\n=== Safety Settings Example ===")
 
     response = client.chat.completions.create(
-        model="vertexai/gemini-1.5-flash",
+        model="vertexai/gemini-3.6-flash",
         messages=[
             {
                 "role": "user",
@@ -228,7 +226,7 @@ def batch_prediction_scenario():
     print("Processing batch predictions...")
     for i, item in enumerate(items):
         response = client.chat.completions.create(
-            model="vertexai/gemini-1.5-flash",
+            model="vertexai/gemini-3.6-flash",
             messages=[
                 {
                     "role": "system",

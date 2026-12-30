@@ -138,7 +138,7 @@ class TestMinimaxProvider:
 
         # Check unsupported capabilities
         assert provider.json_mode_support is False
-        assert provider.vision_support is False  # MiniMax M2 doesn't support vision yet
+        assert provider.vision_support is True
         assert provider.audio_input_support is False
         assert provider.video_input_support is False
         assert provider.realtime_support is False

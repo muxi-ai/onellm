@@ -39,7 +39,7 @@ class XAIProvider(OpenAICompatibleProvider):
     json_mode_support = True
 
     # Multi-modal capabilities
-    vision_support = False         # Vision support coming soon
+    vision_support = True          # Current Grok models support images
     audio_input_support = False    # No audio support
     video_input_support = False    # No video support
 

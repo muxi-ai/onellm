@@ -59,6 +59,17 @@ from ..utils.retry import RetryConfig
 from .base import Provider, register_provider
 
 
+def _convert_finish_reason(finish_reason: str | None) -> str:
+    reason = (finish_reason or "complete").lower()
+    reasons = {
+        "complete": "stop",
+        "stop_sequence": "stop",
+        "max_tokens": "length",
+        "tool_call": "tool_calls",
+    }
+    return reasons.get(reason, reason)
+
+
 class CohereProvider(Provider):
     """Cohere provider implementation."""
 
@@ -66,7 +77,7 @@ class CohereProvider(Provider):
     json_mode_support = False  # No explicit JSON mode
 
     # Multi-modal capabilities
-    vision_support = False  # Currently no vision support in chat
+    vision_support = True  # Command A Vision and later support images
     audio_input_support = False  # No audio support
     video_input_support = False  # No video support
 
@@ -133,57 +144,66 @@ class CohereProvider(Provider):
             "X-Client-Name": "onellm",
         }
 
-    def _convert_messages_to_cohere(
-        self, messages: list[Message]
-    ) -> tuple[str | None, list[dict[str, Any]]]:
+    @staticmethod
+    def _extract_text(content: Any) -> str:
+        if isinstance(content, list):
+            return "\n".join(i.get("text", "") for i in content if i.get("type") == "text").strip()
+        return "" if content is None else str(content)
+
+    def _convert_messages_to_cohere(self, messages: list[Message]) -> list[dict[str, Any]]:
         """
         Convert OpenAI-style messages to Cohere format.
 
-        Cohere API v2 format:
-        - System messages become system parameter
-        - User/assistant messages become messages array
+        Cohere's v2 API has the same roles as OpenAI, including "system" and "tool".
 
         Args:
             messages: OpenAI-style messages
 
         Returns:
-            Tuple of (system, messages)
+            Cohere-style messages
         """
-        system = None
-        cohere_messages = []
+        cohere_messages: list[dict[str, Any]] = []
 
         for message in messages:
-            role = message.get("role", "user")
-            content = message.get("content", "")
+            data: dict[str, Any] = dict(message)
+            role = data.get("role", "user")
+            text = self._extract_text(data.get("content"))
 
-            if role == "system":
-                # System messages become system parameter
-                if system:
-                    system += "\n\n" + content
-                else:
-                    system = content
-            else:
-                # Convert role names
-                cohere_role = "user" if role == "user" else "assistant"
+            if role == "developer":
+                role = "system"
+            converted: dict[str, Any] = {"role": role, "content": text}
+            content = data.get("content")
+            if role == "user" and isinstance(content, list) and any(
+                part.get("type") == "image_url" for part in content
+            ):
+                converted["content"] = [
+                    part for part in content if part.get("type") in ("text", "image_url")
+                ]
+            elif role == "tool":
+                converted["tool_call_id"] = data.get("tool_call_id")
+            elif role == "assistant" and data.get("tool_calls"):
+                converted = {
+                    "role": role,
+                    "tool_calls": [
+                        {
+                            "id": call.get("id"),
+                            "type": "function",
+                            "function": {
+                                "name": call["function"].get("name"),
+                                "arguments": call["function"].get("arguments") or "{}",
+                            },
+                        }
+                        for call in data["tool_calls"]
+                    ],
+                }
+                if text:
+                    # Cohere's name for the text that comes with tool calls
+                    converted["tool_plan"] = text
+            elif not text:
+                continue
+            cohere_messages.append(converted)
 
-                # Handle content
-                if isinstance(content, str):
-                    cohere_messages.append({"role": cohere_role, "content": content})
-                elif isinstance(content, list):
-                    # Extract text content
-                    text_content = ""
-                    for item in content:
-                        if item.get("type") == "text":
-                            text_content += item.get("text", "") + "\n"
-
-                    if text_content:
-                        cohere_messages.append(
-                            {"role": cohere_role, "content": text_content.strip()}
-                        )
-                else:
-                    cohere_messages.append({"role": cohere_role, "content": str(content)})
-
-        return system, cohere_messages
+        return cohere_messages
 
     async def _make_request(
         self,
@@ -245,12 +265,7 @@ class CohereProvider(Provider):
         pooled: bool,
         request_kwargs: dict[str, Any],
     ) -> AsyncGenerator[dict[str, Any], None]:
-        """Open a streaming request and yield parsed Cohere JSONL chunks.
-
-        Cohere's streaming format is one JSON object per line (no
-        ``data:`` prefix, no ``[DONE]`` sentinel) so the parser is
-        simpler than the SSE-style providers.
-        """
+        """Open a streaming request and yield parsed Cohere chunks."""
         try:
             async with client.stream(**request_kwargs) as response:
                 if response.status_code not in (200, 201):
@@ -279,10 +294,10 @@ class CohereProvider(Provider):
             Parsed JSON chunks
         """
         async for line in response.aiter_lines():
-            line = line.strip()
+            # The v2 API sends server-sent events: "event: ..." and "data: {...}" lines
+            line = line.strip().removeprefix("data:").strip()
             if line:
                 try:
-                    # Cohere sends JSON objects directly
                     yield json.loads(line)
                 except json.JSONDecodeError:
                     continue
@@ -351,16 +366,15 @@ class CohereProvider(Provider):
         elif isinstance(content, str):
             text = content
 
-        # Get finish reason
-        finish_reason = cohere_response.get("finish_reason", "complete")
-        if finish_reason == "complete":
-            finish_reason = "stop"
-        elif finish_reason == "max_tokens":
-            finish_reason = "length"
+        openai_message: dict[str, Any] = {"role": "assistant", "content": text}
+        tool_calls = message.get("tool_calls")
+        if tool_calls:
+            openai_message["content"] = text or message.get("tool_plan") or ""
+            openai_message["tool_calls"] = tool_calls
 
         choice = Choice(
-            message={"role": "assistant", "content": text},
-            finish_reason=finish_reason,
+            message=openai_message,  # type: ignore[arg-type]
+            finish_reason=_convert_finish_reason(cohere_response.get("finish_reason")),
             index=0,
         )
 
@@ -398,19 +412,15 @@ class CohereProvider(Provider):
         Returns:
             ChatCompletionResponse or async generator
         """
-        # Convert messages to Cohere format
-        system, cohere_messages = self._convert_messages_to_cohere(messages)
-
         # Build request data
-        data = {"model": model, "messages": cohere_messages}
+        data: dict[str, Any] = {
+            "model": model,
+            "messages": self._convert_messages_to_cohere(messages),
+        }
 
         # Only add stream parameter when streaming
         if stream:
             data["stream"] = True
-
-        # Add system message if present
-        if system:
-            data["system"] = system
 
         # Add optional parameters
         if "max_tokens" in kwargs:
@@ -426,11 +436,48 @@ class CohereProvider(Provider):
                 kwargs["stop"] if isinstance(kwargs["stop"], list) else [kwargs["stop"]]
             )
 
+        functions = [t["function"] for t in kwargs.get("tools") or [] if t.get("function")]
+        if functions:
+            data["tools"] = [
+                {
+                    "type": "function",
+                    "function": {
+                        "name": function.get("name"),
+                        "description": function.get("description") or "",
+                        "parameters": function.get("parameters")
+                        or {"type": "object", "properties": {}},
+                    },
+                }
+                for function in functions
+            ]
+            # Cohere picks freely by default, and cannot be made to use one given tool
+            if kwargs.get("tool_choice") in ("required", "none"):
+                data["tool_choice"] = kwargs["tool_choice"].upper()
+
         # Make request
         if stream:
             # Handle streaming
             async def stream_generator():
-                response_text = ""
+                chunk_id = f"cohere-{int(time.time())}"
+                created = int(time.time())
+
+                def make_chunk(
+                    content: str | None = None,
+                    tool_call: dict[str, Any] | None = None,
+                    finish_reason: str | None = None,
+                ) -> ChatCompletionChunk:
+                    delta = ChoiceDelta(
+                        content=content, tool_calls=[tool_call] if tool_call else None
+                    )
+                    return ChatCompletionChunk(
+                        id=chunk_id,
+                        object="chat.completion.chunk",
+                        created=created,
+                        model=model,
+                        choices=[StreamingChoice(delta=delta, finish_reason=finish_reason)],
+                        system_fingerprint=None,
+                    )
+
                 async for chunk in await self._make_request(
                     method="POST",
                     path="chat",
@@ -438,65 +485,26 @@ class CohereProvider(Provider):
                     stream=True,
                 ):
                     event_type = chunk.get("type")
+                    delta = chunk.get("delta") or {}
+                    message = delta.get("message") or {}
 
                     if event_type == "content-delta":
-                        delta = chunk.get("delta", {})
-                        message = delta.get("message", {})
-                        content = message.get("content", {})
-
-                        if content.get("type") == "text":
-                            text = content.get("text", "")
-                            response_text += text
-
-                            delta_obj = ChoiceDelta(
-                                content=text,
-                                role=None,
-                                function_call=None,
-                                tool_calls=None,
+                        text = (message.get("content") or {}).get("text")
+                        if text:
+                            yield make_chunk(content=text)
+                    elif event_type == "tool-plan-delta":
+                        if message.get("tool_plan"):
+                            yield make_chunk(content=message["tool_plan"])
+                    elif event_type in ("tool-call-start", "tool-call-delta"):
+                        tool_call = message.get("tool_calls")
+                        if tool_call:
+                            yield make_chunk(
+                                tool_call={"index": chunk.get("index", 0), **tool_call}
                             )
-
-                            choice = StreamingChoice(
-                                delta=delta_obj,
-                                finish_reason=None,
-                                index=0,
-                            )
-
-                            chunk_obj = ChatCompletionChunk(
-                                id=f"cohere-{int(time.time())}",
-                                object="chat.completion.chunk",
-                                created=int(time.time()),
-                                model=model,
-                                choices=[choice],
-                                system_fingerprint=None,
-                            )
-
-                            yield chunk_obj
-
                     elif event_type == "message-end":
-                        # Final chunk with finish reason
-                        delta_obj = ChoiceDelta(
-                            content=None,
-                            role=None,
-                            function_call=None,
-                            tool_calls=None,
+                        yield make_chunk(
+                            finish_reason=_convert_finish_reason(delta.get("finish_reason"))
                         )
-
-                        choice = StreamingChoice(
-                            delta=delta_obj,
-                            finish_reason="stop",
-                            index=0,
-                        )
-
-                        chunk_obj = ChatCompletionChunk(
-                            id=f"cohere-{int(time.time())}",
-                            object="chat.completion.chunk",
-                            created=int(time.time()),
-                            model=model,
-                            choices=[choice],
-                            system_fingerprint=None,
-                        )
-
-                        yield chunk_obj
 
             return stream_generator()
         else:

@@ -25,6 +25,10 @@ OpenAI-compatible APIs, known for their cost-effective pricing and strong
 performance on coding tasks.
 """
 
+from collections.abc import AsyncGenerator
+
+from ..models import ChatCompletionChunk, ChatCompletionResponse
+from ..types import Message
 from .base import register_provider
 from .openai_compatible import OpenAICompatibleProvider
 
@@ -35,12 +39,13 @@ class DeepSeekProvider(OpenAICompatibleProvider):
     # Provider configuration
     provider_name = "deepseek"
     default_api_base = "https://api.deepseek.com/v1"
+    chat_max_tokens_param = "max_tokens"  # The only name in the API reference
 
     # Set capability flags
     json_mode_support = True
 
     # Multi-modal capabilities
-    vision_support = False         # No vision support currently
+    vision_support = True          # deepseek-flash supports images
     audio_input_support = False    # No audio support
     video_input_support = False    # No video support
 
@@ -53,6 +58,30 @@ class DeepSeekProvider(OpenAICompatibleProvider):
 
     # Additional capabilities
     function_calling_support = True  # Supports function calling
+
+    async def create_chat_completion(
+        self, messages: list[Message], model: str, stream: bool = False, **kwargs
+    ) -> ChatCompletionResponse | AsyncGenerator[ChatCompletionChunk, None]:
+        """
+        Create a chat completion with DeepSeek.
+
+        In thinking mode, which is the default, DeepSeek rejects requests with tools
+        unless every earlier assistant message still has its ``reasoning_content``.
+        When it is missing, this request runs without thinking instead of failing.
+        """
+        if (
+            kwargs.get("tools")
+            and "thinking" not in kwargs
+            and "reasoning_effort" not in kwargs
+            and any(
+                message.get("role") == "assistant" and not message.get("reasoning_content")
+                for message in messages
+            )
+        ):
+            kwargs["thinking"] = {"type": "disabled"}
+
+        return await super().create_chat_completion(messages, model, stream=stream, **kwargs)
+
 
 # Register the DeepSeek provider
 register_provider("deepseek", DeepSeekProvider)

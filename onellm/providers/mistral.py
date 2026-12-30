@@ -69,7 +69,7 @@ class MistralProvider(Provider):
     json_mode_support = True
 
     # Multi-modal capabilities
-    vision_support = True  # Pixtral models support images
+    vision_support = True  # Most current models support images
     audio_input_support = False  # No audio support
     video_input_support = False  # No video support
 
@@ -440,17 +440,17 @@ class MistralProvider(Provider):
         Process messages to ensure they're compatible with vision models if needed.
 
         This checks for image content items and formats them correctly for the Mistral API.
-        Also validates that vision content is only sent to models that support it.
+        Mistral itself refuses images for models that cannot read them.
 
         Args:
             messages: Original messages
-            model: Model name to check for vision support
+            model: Model name
 
         Returns:
             Processed messages suitable for the API
 
         Raises:
-            InvalidRequestError: If trying to send images to a non-vision model
+            InvalidRequestError: If an image has no URL
         """
         # Check if any message contains images
         has_images = False
@@ -468,22 +468,6 @@ class MistralProvider(Provider):
         # If no images found, return original messages
         if not has_images:
             return messages
-
-        # Check if model supports vision
-        # List of models known to support vision capabilities (Pixtral models)
-        vision_models = {
-            "pixtral-12b-2409",
-            "pixtral-large-latest",
-        }
-        # Check if the model is in our vision models list or contains "pixtral"
-        model_supports_vision = model in vision_models or "pixtral" in model.lower()
-
-        # Raise error if trying to use images with a non-vision model
-        if not model_supports_vision:
-            raise InvalidRequestError(
-                f"Model '{model}' does not support vision inputs. "
-                f"Use a vision-capable model like 'pixtral-12b-2409' or 'pixtral-large-latest'."
-            )
 
         # Process each message to ensure image_url formats are correct
         processed_messages = []

@@ -12,14 +12,14 @@ This directory contains examples for 24 providers supported by OneLLM. Each exam
    - Required: `OPENAI_API_KEY`
 
 2. **[Anthropic](anthropic_example.py)** - Claude models with extended context
-   - Claude 3.5 Sonnet, Claude 3 Haiku
+   - Claude Sonnet 4.6, Claude Haiku 4.5
    - Multi-turn conversations, code generation
    - Required: `ANTHROPIC_API_KEY`
 
 3. **[MiniMax](minimax_example.py)** - M2 models with interleaved thinking
    - Advanced reasoning, agentic capabilities
    - Anthropic-compatible API
-   - Required: `MINMAX_API_KEY`
+   - Required: `MINIMAX_API_KEY`
 
 4. **[Google AI Studio](google_example.py)** - Gemini models with multimodal support
    - Vision capabilities, long context

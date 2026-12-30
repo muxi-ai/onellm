@@ -191,17 +191,17 @@ async def main() -> None:
     # Demonstrate different usage patterns and providers
     if openai_api_key:
         # 1. Using provider prefix (required)
-        non_streaming_demo("openai/gpt-3.5-turbo", messages)
+        non_streaming_demo("openai/gpt-5.4-mini", messages)
 
         # 2. Asynchronous usage
-        await async_non_streaming_demo("openai/gpt-3.5-turbo", messages)
+        await async_non_streaming_demo("openai/gpt-5.4-mini", messages)
 
         # 3. Streaming usage
         def print_streaming(text: str) -> None:
             """Helper function to print streaming text without line breaks."""
             print(text, end="", flush=True)
 
-        await streaming_demo("openai/gpt-3.5-turbo", messages, print_streaming)
+        await streaming_demo("openai/gpt-5.4-mini", messages, print_streaming)
         print()  # New line after streaming response
 
     # Demonstrate Anthropic model (if API key is available)
@@ -211,7 +211,7 @@ async def main() -> None:
 
         # 4. Using Anthropic model (Claude)
         print("\n--- Using Anthropic Model ---")
-        await async_non_streaming_demo("anthropic/claude-3-opus", anthropic_messages)
+        await async_non_streaming_demo("anthropic/claude-sonnet-4-6", anthropic_messages)
 
 
 if __name__ == "__main__":

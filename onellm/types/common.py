@@ -52,19 +52,42 @@ AudioResponseFormat = Literal["json", "text", "srt", "verbose_json", "vtt"]
 # Output formats for audio transcription and translation
 
 # Text-to-speech voice types
-SpeechVoice = Literal["alloy", "echo", "fable", "onyx", "nova", "shimmer"]
+SpeechVoice = Literal[
+    "alloy",
+    "ash",
+    "ballad",
+    "cedar",
+    "coral",
+    "echo",
+    "fable",
+    "marin",
+    "nova",
+    "onyx",
+    "sage",
+    "shimmer",
+    "verse",
+]
 # Available voice options for text-to-speech generation
 
 # Text-to-speech output format types
-SpeechFormat = Literal["mp3", "opus", "aac", "flac"]
+SpeechFormat = Literal["mp3", "opus", "aac", "flac", "wav", "pcm"]
 # Output formats for generated speech audio
 
 # Image size types
-ImageSize = Literal["256x256", "512x512", "1024x1024", "1792x1024", "1024x1792"]
-# Available dimensions for generated images
+ImageSize = Literal[
+    "auto",
+    "256x256",
+    "512x512",
+    "1024x1024",
+    "1536x1024",
+    "1024x1536",
+    "1792x1024",
+    "1024x1792",
+]
+# Common dimensions for generated images (newer GPT Image models also take custom sizes)
 
-# Image quality types (DALL-E 3)
-ImageQuality = Literal["standard", "hd"]
+# Image quality types ("standard" and "hd" are DALL-E 3 only)
+ImageQuality = Literal["auto", "low", "medium", "high", "xhigh", "max", "standard", "hd"]
 # Quality settings for image generation
 
 # Image style types (DALL-E 3)
@@ -208,6 +231,8 @@ class AudioTranscriptionParams(TypedDict, total=False):
         file: The audio file to transcribe
         model: The model to use for transcription
         language: Optional language of the audio
+        languages: Optional list of expected languages (gpt-transcribe)
+        keywords: Optional list of terms to expect (gpt-transcribe)
         prompt: Optional text to guide the transcription
         response_format: Optional format for the response
         temperature: Optional temperature setting
@@ -216,6 +241,8 @@ class AudioTranscriptionParams(TypedDict, total=False):
     file: str | bytes | IO[bytes]
     model: str
     language: str | None
+    languages: list[str] | None
+    keywords: list[str] | None
     prompt: str | None
     response_format: AudioResponseFormat | None
     temperature: float | None
@@ -252,6 +279,7 @@ class TranscriptionResult(TypedDict, total=False):
         text: The transcribed or translated text
         task: Optional description of the task performed
         language: Optional detected language
+        languages: Optional list of detected languages, such as [{"code": "en"}]
         duration: Optional duration of the audio in seconds
         segments: Optional list of audio segments with timestamps
         words: Optional list of individual words with timestamps
@@ -260,6 +288,7 @@ class TranscriptionResult(TypedDict, total=False):
     text: str
     task: str | None
     language: str | None
+    languages: list[dict[str, Any]] | None
     duration: float | None
     segments: list[dict[str, Any]] | None
     words: list[dict[str, Any]] | None

@@ -315,7 +315,7 @@ class TestAnthropicProvider:
 
             assert openai_response.id == "msg_test"
             assert openai_response.choices[0].message["content"] == "Hello from Claude!"
-            assert openai_response.choices[0].finish_reason == "end_turn"
+            assert openai_response.choices[0].finish_reason == "stop"
             assert openai_response.usage["prompt_tokens"] == 5
             assert openai_response.usage["prompt_tokens_cached"] == 0
             assert openai_response.usage["prompt_tokens_uncached"] == 5
