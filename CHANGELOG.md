@@ -27,6 +27,13 @@ OpenAI shuts down `tts-1` and `tts-1-hd` on January 6, 2027. No model replaces t
 - If you name `openai/tts-1` yourself, switch before January 6. OneLLM does not swap the model for you. The `tts-1` names still work for Azure and for OpenAI-compatible servers.
 - New dependency: `websockets>=15.0`.
 
+### Fixed: images in chat with newer OpenAI models
+
+OpenAI shuts down `gpt-4o` and `gpt-4o-mini` on January 14, 2027, and OneLLM refused images for every OpenAI model except `gpt-4o` and `gpt-4-turbo`.
+
+- Only known text-only models (such as `gpt-3.5-turbo` and `gpt-4`) are refused now. All other models go to the API. This also applies to providers that share the OpenAI code, such as OpenRouter and Together.
+- `temperature` is dropped for GPT-6 models, as it already was for GPT-5, because they reject it.
+
 ## 0.20261227.0 - Cerebras and Tinker providers; security floors
 
 **Status**: Development Status :: 5 - Production/Stable

@@ -29,6 +29,7 @@ import base64
 import io
 import json
 import os
+import re
 import time
 import wave
 from collections.abc import AsyncGenerator
@@ -71,6 +72,13 @@ from .base import Provider, register_provider
 
 # GPT Image requests can take up to two minutes, longer than the default timeout.
 GPT_IMAGE_MIN_TIMEOUT = 180
+
+# Chat models that cannot read images. Everything else is sent to the API, so new
+# models work without a release. gpt-4o, gpt-4-turbo and gpt-4-*-vision-preview
+# do not match.
+_TEXT_ONLY_MODEL_RE = re.compile(
+    r"(ft:)?(gpt-3\.5|o1-mini|o1-preview|o3-mini|gpt-4(-32k)?(-\d{4})?(-preview)?(:|$))"
+)
 
 # Realtime models are chat models. Without this they may answer the text or
 # comment on it instead of reading it.
@@ -117,8 +125,8 @@ class OpenAIProvider(Provider):
     completions_max_tokens_param = "max_completion_tokens"
 
     def _should_drop_temperature(self, model: str) -> bool:
-        """Whether to strip ``temperature``, which GPT-5 and o-series models reject."""
-        return model.startswith("gpt-5") or model.startswith("o")
+        """Whether to strip ``temperature``, which GPT-5, GPT-6 and o-series models reject."""
+        return model.startswith(("gpt-5", "gpt-6", "o"))
 
     def __init__(self, **kwargs):
         """
@@ -636,25 +644,12 @@ class OpenAIProvider(Provider):
         if not has_images:
             return messages
 
-        # Check if model supports vision
-        # List of models known to support vision capabilities
-        vision_models = {
-            "gpt-4-vision-preview",
-            "gpt-4-turbo",
-            "gpt-4-turbo-2024-04-09",
-            "gpt-4o",
-            "gpt-4o-2024-05-13",
-        }
-        # Extract the base model name for broader matching
-        model_base = model.split("-")[0]
-        # Check if the model is in our vision models list or has a matching base name
-        model_supports_vision = any(vm in model for vm in vision_models) or model_base == "gpt4o"
-
-        # Raise error if trying to use images with a non-vision model
-        if not model_supports_vision:
+        # Raise error if trying to use images with a known text-only model. Gateways
+        # such as OpenRouter put a vendor in front of the name ("openai/gpt-3.5-turbo").
+        if _TEXT_ONLY_MODEL_RE.match(model.rsplit("/", 1)[-1]):
             raise InvalidRequestError(
                 f"Model '{model}' does not support vision inputs. "
-                f"Use a vision-capable model like 'gpt-4-vision-preview' or 'gpt-4o'."
+                f"Use a vision-capable model like 'gpt-6-luna'."
             )
 
         # Process each message to ensure image_url formats are correct. The

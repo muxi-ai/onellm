@@ -650,6 +650,46 @@ class TestOpenAIProvider:
         # Verify messages are processed correctly
         assert processed_messages == messages
 
+    @pytest.mark.parametrize(
+        "model, accepted",
+        [
+            ("gpt-6-luna", True),
+            ("gpt-6.2-sol", True),
+            ("gpt-5.6-terra", True),
+            ("gpt-4.1", True),
+            ("gpt-4o-mini", True),
+            ("gpt-4-turbo-2024-04-09", True),
+            ("gpt-4-1106-vision-preview", True),
+            ("meta-llama/llama-4-scout", True),  # served by a gateway
+            ("gpt-4", False),
+            ("gpt-4-0613", False),
+            ("gpt-4-1106-preview", False),
+            ("o3-mini", False),
+            ("ft:gpt-3.5-turbo:org::id", False),
+            ("openai/gpt-3.5-turbo", False),
+        ],
+    )
+    def test_vision_model_check(self, model, accepted):
+        """Only known text-only models are refused, so new models work."""
+        provider = OpenAIProvider(api_key="sk-test")
+        messages = [
+            {
+                "role": "user",
+                "content": [{"type": "image_url", "image_url": {"url": "https://e.com/a.png"}}],
+            }
+        ]
+        if accepted:
+            assert provider._process_messages_for_vision(messages, model) == messages
+        else:
+            with pytest.raises(InvalidRequestError, match="does not support vision"):
+                provider._process_messages_for_vision(messages, model)
+
+    def test_temperature_dropped_for_reasoning_models(self):
+        """GPT-6 rejects temperature, like GPT-5."""
+        provider = OpenAIProvider(api_key="sk-test")
+        assert provider._should_drop_temperature("gpt-6-luna")
+        assert not provider._should_drop_temperature("gpt-4o")
+
     @pytest.mark.asyncio
     async def test_process_messages_for_vision_with_invalid_model(self):
         """Test message processing with images and non-vision model."""
