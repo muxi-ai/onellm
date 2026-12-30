@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## Unreleased
+
+### Changed: OpenAI transcription and translation use gpt-transcribe
+
+OpenAI shuts down `whisper-1`, the `gpt-4o-transcribe` models and `/v1/audio/translations` on February 26, 2027. The default model for `AudioTranscription` and `AudioTranslation` is now `openai/gpt-transcribe`.
+
+- `language="en"` still works. New options: `languages` and `keywords`, both lists. The result has a new `languages` field.
+- **No timestamps or subtitles**: `gpt-transcribe` only returns text. `srt`, `vtt`, `verbose_json` and `timestamp_granularities` now raise an error with the default model, and OpenAI has no replacement. For timestamps, use `groq/whisper-large-v3` with `response_format="verbose_json"`, or name `openai/whisper-1` until the shutdown.
+- **Translation takes two model calls**: `gpt-transcribe` writes the transcript, then `gpt-6-luna` translates it to English. English recordings skip the second call. Pass `translation_model` to use another OpenAI text model.
+- `gpt-transcribe` rejects a file whose extension does not match its content, which Whisper accepted. OneLLM now names the upload after the real format, so raw bytes and `.oga` or `.opus` voice notes work.
+- **Wording can differ**: for example, `gpt-transcribe` may write numbers as words where Whisper wrote digits.
+- If you name `openai/whisper-1` yourself, switch before February 26. OneLLM does not swap the model for you. Azure is unchanged.
+
+### Fixed: lists in audio requests
+
+Lists such as `timestamp_granularities=["word"]` were sent in a form that OpenAI ignored, so word timestamps never came back.
+
 ## 0.20261227.0 - Cerebras and Tinker providers; security floors
 
 **Status**: Development Status :: 5 - Production/Stable

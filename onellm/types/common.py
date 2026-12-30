@@ -208,6 +208,8 @@ class AudioTranscriptionParams(TypedDict, total=False):
         file: The audio file to transcribe
         model: The model to use for transcription
         language: Optional language of the audio
+        languages: Optional list of expected languages (gpt-transcribe)
+        keywords: Optional list of terms to expect (gpt-transcribe)
         prompt: Optional text to guide the transcription
         response_format: Optional format for the response
         temperature: Optional temperature setting
@@ -216,6 +218,8 @@ class AudioTranscriptionParams(TypedDict, total=False):
     file: str | bytes | IO[bytes]
     model: str
     language: str | None
+    languages: list[str] | None
+    keywords: list[str] | None
     prompt: str | None
     response_format: AudioResponseFormat | None
     temperature: float | None
@@ -252,6 +256,7 @@ class TranscriptionResult(TypedDict, total=False):
         text: The transcribed or translated text
         task: Optional description of the task performed
         language: Optional detected language
+        languages: Optional list of detected languages, such as [{"code": "en"}]
         duration: Optional duration of the audio in seconds
         segments: Optional list of audio segments with timestamps
         words: Optional list of individual words with timestamps
@@ -260,6 +265,7 @@ class TranscriptionResult(TypedDict, total=False):
     text: str
     task: str | None
     language: str | None
+    languages: list[dict[str, Any]] | None
     duration: float | None
     segments: list[dict[str, Any]] | None
     words: list[dict[str, Any]] | None
