@@ -62,6 +62,9 @@ from ..types.common import ImageGenerationResult, TranscriptionResult
 from ..utils.retry import RetryConfig, retry_async
 from .base import Provider, register_provider
 
+# GPT Image requests can take up to two minutes, longer than the default timeout.
+GPT_IMAGE_MIN_TIMEOUT = 180
+
 
 class OpenAIProvider(Provider):
     """OpenAI provider implementation."""
@@ -1267,30 +1270,99 @@ class OpenAIProvider(Provider):
         # Make the API request with raw binary response
         return await self._make_request_raw(method="POST", path="/audio/speech", data=request_data)
 
+    async def _create_gpt_image(
+        self, prompt: str, model: str, n: int, size: str, **kwargs
+    ) -> ImageGenerationResult:
+        """
+        Generate images with a GPT Image model.
+
+        Options that only DALL-E had raise an error here, because the API rejects
+        them. Sizes are left to the API, since they differ between models and can
+        be custom.
+        """
+        if not isinstance(n, int) or n < 1 or n > 10:
+            raise InvalidRequestError("The number of images (n) must be between 1 and 10")
+
+        if kwargs.get("quality") in ("standard", "hd"):
+            raise InvalidRequestError(
+                f"Quality '{kwargs['quality']}' is not supported by {model}. "
+                f"Use 'auto', 'low', 'medium', 'high', 'xhigh' or 'max'."
+            )
+
+        if kwargs.get("style") is not None:
+            raise InvalidRequestError(
+                f"'style' is not supported by {model}. Describe the style in the prompt instead."
+            )
+
+        # The API has no response_format for these models. "b64_json" is what it
+        # returns anyway, so that value is accepted and left out of the request.
+        if kwargs.get("response_format") not in (None, "b64_json"):
+            raise InvalidRequestError(
+                f"Response format '{kwargs['response_format']}' is not supported by {model}, "
+                f"which always returns 'b64_json'."
+            )
+
+        options = (
+            "quality",
+            "user",
+            "background",
+            "moderation",
+            "output_format",
+            "output_compression",
+            "complexity",
+            "safety_identifier",
+        )
+        request_data = {
+            "prompt": prompt,
+            "model": model,
+            "n": n,
+            "size": size,
+            **{k: v for k, v in kwargs.items() if k in options and v is not None},
+        }
+        if request_data.get("output_format") == "jpg":
+            request_data["output_format"] = "jpeg"
+
+        response_data = await self._make_request(
+            method="POST",
+            path="/images/generations",
+            data=request_data,
+            timeout=kwargs.get("timeout") or max(self.timeout, GPT_IMAGE_MIN_TIMEOUT),
+        )
+
+        return ImageGenerationResult(
+            created=response_data.get("created", int(time.time())),
+            data=response_data.get("data", []),
+        )
+
     async def create_image(
         self,
         prompt: str,
-        model: str = "dall-e-3",
+        model: str = "gpt-image-2.6-flare",
         n: int = 1,
         size: str = "1024x1024",
         **kwargs,
     ) -> ImageGenerationResult:
         """
-        Generate images from a text prompt using OpenAI's DALL-E models.
+        Generate images from a text prompt using OpenAI's image models.
 
-        This method creates images based on text descriptions using OpenAI's DALL-E models.
-        Different models support different sizes, quality levels, and styles.
+        GPT Image models always return base64 data (``b64_json``), never a URL.
+        OpenAI shut down DALL-E 2 and 3 on May 12, 2026. Their names are still
+        accepted for OpenAI-compatible servers that serve them.
 
         Args:
             prompt: Text description of the desired image
-            model: Model to use (default: dall-e-3)
+            model: Model to use (default: gpt-image-2.6-flare)
             n: Number of images to generate (default: 1)
             size: Size of the generated images (default: 1024x1024)
             **kwargs: Additional parameters:
-                - quality: Quality of the image ("standard" or "hd"), for DALL-E 3
-                - style: Style of image ("natural" or "vivid"), for DALL-E 3
-                - response_format: Format of the response ("url" or "b64_json")
+                - quality: "auto", "low", "medium", "high", "xhigh" or "max" for
+                  GPT Image models; "standard" or "hd" for DALL-E 3
                 - user: End-user ID for tracking
+                - timeout: Request timeout in seconds
+                - background, moderation, output_format, output_compression,
+                  complexity, safety_identifier: GPT Image models only
+                - style: "natural" or "vivid", for DALL-E 3 only
+                - response_format: "url" or "b64_json", for DALL-E only
 
         Returns:
             Image generation result
@@ -1299,12 +1371,16 @@ class OpenAIProvider(Provider):
         if not prompt or not isinstance(prompt, str):
             raise InvalidRequestError("Prompt is required and must be a string")
 
+        # Match GPT Image models by prefix, so new versions work without a release
+        if model.startswith("gpt-image-"):
+            return await self._create_gpt_image(prompt, model, n, size, **kwargs)
+
         # Check model
         supported_models = {"dall-e-2", "dall-e-3"}
         if model not in supported_models:
             raise InvalidRequestError(
                 f"Model '{model}' is not a supported image generation model. "
-                f"Use one of: {', '.join(supported_models)}"
+                f"Use a 'gpt-image-*' model, such as 'gpt-image-2.6-flare'."
             )
 
         # Check size based on model - different models support different sizes

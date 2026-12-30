@@ -24,7 +24,7 @@
 # ============================================================================ #
 #
 # This example demonstrates how to use OneLLM to generate images from text
-# prompts using AI image generation models like DALL-E.
+# prompts using AI image generation models like GPT Image.
 # Key features demonstrated:
 #
 # - Text-to-image generation with descriptive prompts
@@ -49,14 +49,13 @@
 # REQUIREMENTS:
 # ------------
 # - OneLLM
-# - OpenAI API key with access to DALL-E models
+# - OpenAI API key with access to GPT Image models
 # - Writeable file system for saving generated images
 #
 # EXPECTED OUTPUT:
 # ---------------
 # 1. Success message about the image generation
-# 2. For DALL-E 3: The revised prompt that was used
-# 3. The file path where the generated image was saved
+# 2. The file path where the generated image was saved
 # ============================================================================ #
 """
 
@@ -67,17 +66,17 @@ import argparse
 # Import the Image class from OneLLM
 from onellm import Image
 
-async def generate_image_example(prompt, model="dall-e-3", size="1024x1024", output_dir=None):
+async def generate_image_example(prompt, model="gpt-image-2.6-flare", size="1024x1024", output_dir=None):
     """
     Generate an image from a text prompt and save it to a file.
 
     This function uses the OneLLM Image API to generate an image based on the provided
-    text prompt using the specified DALL-E model. The generated image is saved to the
+    text prompt using the specified model. The generated image is saved to the
     specified output directory.
 
     Args:
         prompt (str): The text description of the image to generate
-        model (str, optional): The DALL-E model to use. Defaults to "dall-e-3".
+        model (str, optional): The image model to use. Defaults to "gpt-image-2.6-flare".
         size (str, optional): The dimensions of the generated image. Defaults to "1024x1024".
         output_dir (str, optional): Directory to save the generated image. If None, creates
                                    a "generated_images" directory in the current working directory.
@@ -108,11 +107,6 @@ async def generate_image_example(prompt, model="dall-e-3", size="1024x1024", out
         # Print information about the generated image
         print("\nImage generated successfully!")
 
-        # If the model is DALL-E 3, it provides a revised prompt that it used
-        # to generate the image, which may differ from the original prompt
-        if "revised_prompt" in result["data"][0]:
-            print(f"\nRevised prompt: {result['data'][0]['revised_prompt']}")
-
         # Print the file path where the image was saved
         print(f"\nImage saved to: {result['data'][0]['filepath']}")
 
@@ -132,7 +126,7 @@ def parse_arguments():
     Returns:
         argparse.Namespace: An object containing the parsed command-line arguments.
     """
-    parser = argparse.ArgumentParser(description="Generate images with DALL-E using OneLLM")
+    parser = argparse.ArgumentParser(description="Generate images using OneLLM")
     parser.add_argument(
         "--prompt", "-p",
         type=str,
@@ -142,9 +136,9 @@ def parse_arguments():
     parser.add_argument(
         "--model", "-m",
         type=str,
-        default="dall-e-3",
-        choices=["dall-e-3", "dall-e-2"],
-        help="DALL-E model to use"
+        default="gpt-image-2.6-flare",
+        choices=["gpt-image-2.6-flare", "gpt-image-2.6-sunburst"],
+        help="Image model to use"
     )
     parser.add_argument(
         "--size", "-s",

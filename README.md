@@ -139,7 +139,7 @@ OneLLM currently supports **25 providers** with more on the way:
 - **Groq** - Ultra-fast inference for Llama, Mixtral
 - **GLM (Z.AI)** - OpenAI-compatible GLM-4 family
 - **Mistral** - Mistral Large, Medium, Small
-- **OpenAI** - GPT-4o, 3o-mini, DALL-E, Whisper, etc.
+- **OpenAI** - GPT-4o, 3o-mini, GPT Image, Whisper, etc.
 - **OpenRouter** - Gateway to 100+ models
 - **Perplexity** - Search-augmented models
 - **Together AI** - Open-source model hosting

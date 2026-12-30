@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## Unreleased
+
+### Fixed: OpenAI image generation
+
+OpenAI shut down DALL-E 2 and 3 on May 12, 2026, so `Image.create()` failed with its default model, and OneLLM rejected every newer OpenAI image model.
+
+- The default image model is now `openai/gpt-image-2.6-flare`. Any `gpt-image-*` model is accepted.
+- **Different output**: GPT Image models return `b64_json`, never `url`. Code that reads `result["data"][0]["url"]` must decode `b64_json`, or pass `output_dir` to save files.
+- **Different options**: `quality` takes `auto`, `low`, `medium`, `high`, `xhigh` or `max`. `quality="standard"`/`"hd"`, `style` and `response_format="url"` now raise a clear error with these models.
+- `output_format` is now sent to GPT Image models, so a saved `.jpg` or `.webp` file really has that format. New pass-through options: `background`, `moderation`, `output_compression`, `complexity`, `safety_identifier`.
+- GPT Image requests wait at least 180 seconds, because OpenAI says they can take up to two minutes. Pass `timeout` to change it.
+- DALL-E names still work for Azure and for OpenAI-compatible servers.
+
+OpenAI may ask you to verify your organization before you can use GPT Image models.
+
 ## 0.20261227.0 - Cerebras and Tinker providers; security floors
 
 **Status**: Development Status :: 5 - Production/Stable

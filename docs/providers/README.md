@@ -20,7 +20,7 @@ OneLLM supports 25 providers, giving you access to 300+ language models through 
   - GPT-3.5: `gpt-3.5-turbo`, `gpt-3.5-turbo-16k`
   - O-series (reasoning): `o1`, `o1-preview`, `o1-mini`, `o3`, `o3-mini`
   - Embeddings: `text-embedding-3-small`, `text-embedding-3-large`, `text-embedding-ada-002`
-- **Features**: Function calling, JSON mode, vision, DALL-E, embeddings
+- **Features**: Function calling, JSON mode, vision, image generation, embeddings
 - **Pricing**: Pay per token
 - **Best for**: General purpose, production applications
 - **Setup**: [OpenAI Setup Guide]({{ site.baseurl }}/setup.md#openai)

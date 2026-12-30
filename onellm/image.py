@@ -40,7 +40,7 @@ class Image:
     async def create(
         cls,
         prompt: str,
-        model: str = "openai/dall-e-3",
+        model: str = "openai/gpt-image-2.6-flare",
         n: int = 1,
         size: str = "1024x1024",
         fallback_models: list[str] | None = None,
@@ -56,26 +56,29 @@ class Image:
 
         Args:
             prompt: Text description of the desired image
-            model: Model ID in format "provider/model" (default: "openai/dall-e-3")
+            model: Model ID in format "provider/model" (default: "openai/gpt-image-2.6-flare")
             n: Number of images to generate (default: 1)
             size: Size of the generated images (default: "1024x1024")
             fallback_models: Optional list of models to try if the primary model fails
             fallback_config: Optional configuration for fallback behavior
             **kwargs: Additional parameters:
-                - quality: Quality of the image ("standard" or "hd"), for DALL-E 3
+                - quality: Quality of the image. GPT Image models take "auto", "low",
+                  "medium", "high", "xhigh" or "max"; DALL-E 3 takes "standard" or "hd"
                 - style: Style of image ("natural" or "vivid"), for DALL-E 3
-                - response_format: Format of the response ("url" or "b64_json")
+                - response_format: Format of the response ("url" or "b64_json"), for DALL-E
                 - user: End-user ID for tracking
                 - output_dir: Optional path to save the generated images
-                - output_format: Optional format for output files ("png", "jpg", etc.)
+                - output_format: Optional image format ("png", "jpg", "webp"). Sent to
+                  GPT Image models, and used as the extension of saved files
 
         Returns:
-            Dict with generated images data
+            Dict with generated images data. GPT Image models return each image as
+            "b64_json"; there is no "url".
         """
-        # Extract kwargs that are for our logic, not the API
-        # These parameters are used locally and should not be passed to the provider API
+        # output_dir is used locally and should not be passed to the provider API.
+        # output_format stays in kwargs: GPT Image models need it to return that format.
         output_dir = kwargs.pop("output_dir", None)
-        output_format = kwargs.pop("output_format", "png")
+        output_format = kwargs.get("output_format") or "png"
 
         # Process fallback configuration
         # Convert the dictionary to a FallbackConfig object if provided
@@ -108,11 +111,11 @@ class Image:
             # Process each generated image
             for i, img_data in enumerate(result.get("data", [])):
                 # Get image data (url or base64)
-                if "url" in img_data:
+                if img_data.get("url"):
                     # For URL responses, we'll need to download the image
                     image_url = img_data["url"]
                     image_bytes = await cls._download_image(image_url)
-                elif "b64_json" in img_data:
+                elif img_data.get("b64_json"):
                     # For base64 responses, decode the data
                     import base64
 
@@ -137,7 +140,7 @@ class Image:
     def create_sync(
         cls,
         prompt: str,
-        model: str = "openai/dall-e-3",
+        model: str = "openai/gpt-image-2.6-flare",
         n: int = 1,
         size: str = "1024x1024",
         fallback_models: list[str] | None = None,
@@ -153,7 +156,7 @@ class Image:
 
         Args:
             prompt: Text description of the desired image
-            model: Model ID in format "provider/model" (default: "openai/dall-e-3")
+            model: Model ID in format "provider/model" (default: "openai/gpt-image-2.6-flare")
             n: Number of images to generate (default: 1)
             size: Size of the generated images (default: "1024x1024")
             fallback_models: Optional list of models to try if the primary model fails

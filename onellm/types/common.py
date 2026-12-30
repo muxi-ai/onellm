@@ -60,11 +60,20 @@ SpeechFormat = Literal["mp3", "opus", "aac", "flac"]
 # Output formats for generated speech audio
 
 # Image size types
-ImageSize = Literal["256x256", "512x512", "1024x1024", "1792x1024", "1024x1792"]
-# Available dimensions for generated images
+ImageSize = Literal[
+    "auto",
+    "256x256",
+    "512x512",
+    "1024x1024",
+    "1536x1024",
+    "1024x1536",
+    "1792x1024",
+    "1024x1792",
+]
+# Common dimensions for generated images (newer GPT Image models also take custom sizes)
 
-# Image quality types (DALL-E 3)
-ImageQuality = Literal["standard", "hd"]
+# Image quality types ("standard" and "hd" are DALL-E 3 only)
+ImageQuality = Literal["auto", "low", "medium", "high", "xhigh", "max", "standard", "hd"]
 # Quality settings for image generation
 
 # Image style types (DALL-E 3)
